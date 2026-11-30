@@ -117,18 +117,31 @@ h1,h2,h3,h4,h5{font-family:var(--font-head);font-weight:700}
 .contatto-row:last-child{border-bottom:none}
 .tabellone-row:hover td{background:rgba(59,130,246,.06)!important}
 @media(max-width:420px){.grid-2{grid-template-columns:1fr}.grid-3{grid-template-columns:1fr 1fr}.stat-val{font-size:1.5rem}.navbar-brand span{display:none}.main{padding:1rem .875rem 5.5rem}}
-/* ── Mobile: tabella Pianifica ── */
+/* ── Mobile: layout card Pianifica ── */
 @media(max-width:600px){
-  #go-tabella .col-sede,#go-tabella .col-note,#go-tabella .col-anno,
-  #go-tabella th.col-sede,#go-tabella th.col-note,#go-tabella th.col-anno,
-  #go-tabella td.col-sede,#go-tabella td.col-note,#go-tabella td.col-anno{display:none}
-  #go-tabella{font-size:.74rem}
-  #go-tabella td,#go-tabella th{padding:3px 3px!important}
-  .go-filter-grid{display:flex!important;flex-direction:column!important;gap:.5rem!important}
+  /* Filtri: due colonne su mobile */
+  .go-filter-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:.45rem!important}
   .go-filter-grid .form-group{margin:0}
   .go-filter-actions{flex-wrap:wrap!important}
   .go-filter-actions button{flex:1;min-width:0}
+
+  /* Nascondi la tabella su mobile, mostra le card */
+  #go-tabella-wrap{display:none!important}
+  #go-cards-mobile{display:block!important}
 }
+@media(min-width:601px){
+  #go-cards-mobile{display:none!important}
+}
+/* Card slot mobile */
+.go-day-card{margin-bottom:.5rem}
+.go-day-card-header{display:flex;align-items:center;gap:.4rem;padding:.4rem .6rem;border-radius:8px 8px 0 0;border-top:2px solid var(--accent);background:rgba(255,255,255,.04);font-size:.8rem;font-weight:700}
+.go-slot-card{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;border-bottom:1px solid var(--border);font-size:.8rem;background:transparent}
+.go-slot-card.slot-libero{opacity:.5;font-style:italic}
+.go-slot-orario{font-weight:700;color:var(--accent2);white-space:nowrap;min-width:72px;font-size:.78rem}
+.go-slot-info{flex:1;min-width:0}
+.go-slot-uf{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem}
+.go-slot-doc{font-size:.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go-slot-actions{display:flex;align-items:center;gap:.3rem;flex-shrink:0}
 .fade-in{animation:fadeIn .3s ease}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 </style>
@@ -2687,7 +2700,84 @@ async function caricaSlotsMese() {
 
   html += `</tbody></table></div>`;
   pane.innerHTML = html;
+  _renderCardsMobile();
   _initDragDrop();
+}
+
+// ============================================================
+// CARD MOBILE — rendering alternativo alla tabella
+// ============================================================
+function _renderCardsMobile() {
+  // Crea o svuota il container card
+  let wrap = document.getElementById("go-cards-mobile");
+  if (!wrap) {
+    wrap = document.createElement("div");
+    wrap.id = "go-cards-mobile";
+    const tableWrap = document.getElementById("go-tabella-wrap");
+    if (tableWrap && tableWrap.parentNode) tableWrap.parentNode.insertBefore(wrap, tableWrap.nextSibling);
+    else {
+      const pane = document.getElementById("go-slots-result");
+      if (pane) pane.appendChild(wrap);
+      return;
+    }
+  }
+  wrap.innerHTML = "";
+
+  if (!_slotsCache || !_slotsCache.length) return;
+
+  _slotsCache.forEach(g => {
+    const annoGruppo = g.blocchi.length > 0 ? (g.blocchi[0].annualita || "2") : "2";
+    const colAnno = annoGruppo === "1" ? "var(--accent)" : "var(--gold)";
+    const oreOcc = Math.round(g.blocchi.filter(b=>b.modulo).reduce((s,b)=>s+(b.ore||0),0)*10)/10;
+    const oreTot = Math.round(g.blocchi.reduce((s,b)=>s+(b.ore||0),0)*10)/10;
+
+    const dayDiv = document.createElement("div");
+    dayDiv.className = "go-day-card";
+    dayDiv.style.borderRadius = "8px";
+    dayDiv.style.overflow = "hidden";
+    dayDiv.style.border = "1px solid var(--border)";
+    dayDiv.style.marginBottom = ".5rem";
+
+    // Intestazione giorno
+    const header = document.createElement("div");
+    header.className = "go-day-card-header";
+    header.style.borderTopColor = colAnno;
+    header.innerHTML = `<span style="font-weight:700">${esc(g.dataIT)} · ${esc(g.giorno)}</span>
+      <span style="font-size:.65rem;background:${annoGruppo==="1"?"rgba(59,130,246,.15)":"rgba(245,158,11,.15)"};color:${colAnno};border-radius:4px;padding:.05rem .3rem;font-weight:700">${annoGruppo}° anno</span>
+      <span style="font-size:.7rem;color:var(--muted);margin-left:auto">${oreOcc}/${oreTot}h</span>
+      <button onclick="inserisciRigaGiorno('${esc(g.data)}','${esc(annoGruppo)}')"
+        style="background:none;border:1px solid var(--border);border-radius:5px;color:var(--muted);font-size:.7rem;padding:.1rem .4rem;cursor:pointer">+ riga</button>`;
+    dayDiv.appendChild(header);
+
+    g.blocchi.forEach(b => {
+      const vuoto = !b.modulo;
+      const colUF = vuoto ? "var(--muted)" : _getUFColor(b.modulo);
+      const slotDiv = document.createElement("div");
+      slotDiv.className = "go-slot-card" + (vuoto ? " slot-libero" : "");
+      slotDiv.style.borderLeft = "3px solid " + (vuoto ? "var(--border)" : colUF);
+
+      const confDot = b.confermato
+        ? `<span style="color:#34d399;font-size:1rem;cursor:pointer" onclick="toggleConfermaSlot(${b.rowIndex},'${esc(annoGruppo)}',false,this)">●</span>`
+        : `<span style="color:#f87171;font-size:1rem;cursor:pointer" onclick="toggleConfermaSlot(${b.rowIndex},'${esc(annoGruppo)}',true,this)">●</span>`;
+
+      slotDiv.innerHTML = `
+        <div class="go-slot-orario">${esc(b.dalleStr)}–${esc(b.alleStr)}</div>
+        <div class="go-slot-info">
+          ${vuoto
+            ? `<div style="color:var(--muted);font-style:italic;font-size:.75rem">🕐 Slot libero</div>`
+            : `<div class="go-slot-uf" style="color:${colUF}">${esc(b.modulo)}</div>
+               <div class="go-slot-doc">${b.docente ? '👤 ' + esc(b.docente) : ''}</div>`}
+        </div>
+        <div class="go-slot-actions">
+          ${vuoto ? '' : confDot}
+          <button onclick="apriPopupSlot(${b.rowIndex},${b.rowIndexFine||b.rowIndex},'${esc(g.data)}','${esc(b.dalleStr)}','${esc(b.alleStr)}',${b.dalleMin},${b.alleMin},'${(b.modulo||'').replace(/'/g,"\\'")}','${(b.docente||'').replace(/'/g,"\\'")}','${(b.ambiente||'').replace(/'/g,"\\'")}','${(b.note||'').replace(/'/g,"\\'")}',${b.confermato},'${esc(annoGruppo)}')"
+            style="background:none;border:1px solid var(--border);border-radius:6px;color:var(--muted);font-size:.85rem;padding:.25rem .4rem;cursor:pointer">✏️</button>
+        </div>`;
+      dayDiv.appendChild(slotDiv);
+    });
+
+    wrap.appendChild(dayDiv);
+  });
 }
 
 // ============================================================
@@ -2904,9 +2994,11 @@ function apriPopupSlot(rowStart, rowEnd, dataISO, dalleStr, alleStr, dalleMin, a
 
       <div class="form-group">
         <label>UF / Modulo</label>
-        <input type="text" id="ps-uf" value="${esc(modulo||'')}" placeholder="es. UF11 - Controllori..." list="ps-uf-list" autocomplete="off">
-        <datalist id="ps-uf-list">${ufNames}</datalist>
-        <div id="ps-uf-suggerisci" style="display:none;margin-top:.4rem;display:flex;flex-wrap:wrap;gap:.35rem"></div>
+        <select id="ps-uf" style="width:100%">
+          <option value="">— Seleziona UF —</option>
+          ${_ufList.map(u=>`<option value="${esc(u.nome)}"${u.nome===modulo?' selected':''}>${esc(u.nome)}</option>`).join('')}
+        </select>
+        <div id="ps-uf-suggerisci" style="margin-top:.4rem;display:flex;flex-wrap:wrap;gap:.35rem"></div>
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
@@ -2960,27 +3052,29 @@ function apriPopupSlot(rowStart, rowEnd, dataISO, dalleStr, alleStr, dalleMin, a
   // Autocomplete UF → precompila docente da abbinamenti
   const ufInput = document.getElementById("ps-uf");
   const docInput = document.getElementById("ps-docente");
-  ufInput.addEventListener("input", function() {
+  // Select nativo: usa "change" invece di "input"
+  ufInput.addEventListener("change", function() {
     const val = this.value.trim();
-    const abb = _abbinamenti.filter(a => a.uf === val || a.uf.toLowerCase().startsWith(val.toLowerCase()));
     const sugDiv = document.getElementById("ps-doc-suggerisci");
     sugDiv.innerHTML = "";
+    if (!val) return;
+    const abb = _abbinamenti.filter(a => a.uf === val);
     abb.forEach(a => {
       const chip = document.createElement("button");
       chip.style.cssText = "background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:.25rem .6rem;font-size:.75rem;cursor:pointer;color:var(--text)";
       chip.textContent = "👤 " + a.docente + (a.ambiente ? " · " + a.ambiente : "");
-      chip.onclick = function() {
+      chip.onclick = function(e) {
+        e.preventDefault();
         docInput.value = a.docente;
         if (a.ambiente) document.getElementById("ps-ambiente").value = a.ambiente;
         sugDiv.innerHTML = "";
       };
       sugDiv.appendChild(chip);
     });
-    // Auto-completa se match esatto
-    const exact = _abbinamenti.find(a => a.uf === val);
-    if (exact && !docInput.value) {
-      docInput.value = exact.docente;
-      if (exact.ambiente) document.getElementById("ps-ambiente").value = exact.ambiente;
+    // Auto-completa se c'è solo un abbinamento
+    if (abb.length === 1 && !docInput.value) {
+      docInput.value = abb[0].docente;
+      if (abb[0].ambiente) document.getElementById("ps-ambiente").value = abb[0].ambiente;
     }
   });
 
