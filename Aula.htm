@@ -1,1 +1,660 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a1628">
+<title>Aula virtuale - ITS Meccanica e Meccatronica Lombardia</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="logoITS.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap">
+<style>
+:root{--bg:#070e1c;--surface:#0d1a2e;--surface2:#122040;--border:rgba(255,255,255,.08);--accent:#3b82f6;--accent2:#60a5fa;--gold:#f59e0b;--success:#10b981;--danger:#ef4444;--warning:#f59e0b;--text:#e2e8f0;--muted:#64748b;--card-radius:16px;--font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.6;padding-top:env(safe-area-inset-top);overflow-x:hidden}
+body::before{content:'';position:fixed;top:-200px;right:-200px;width:600px;height:600px;background:radial-gradient(circle,rgba(59,130,246,.12) 0%,transparent 70%);pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;bottom:-150px;left:-150px;width:400px;height:400px;background:radial-gradient(circle,rgba(245,158,11,.06) 0%,transparent 70%);pointer-events:none;z-index:0}
+.hide{display:none!important}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius);padding:1.25rem;position:relative;z-index:1}
+.card-sm{padding:.875rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:10px;cursor:pointer;font-family:var(--font-body);font-size:.875rem;font-weight:500;padding:.55rem 1.1rem;transition:all .18s ease;text-decoration:none;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:#2563eb;transform:translateY(-1px)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}.btn-outline:hover{background:var(--surface2);border-color:var(--accent)}
+.btn-danger{background:var(--danger);color:#fff}.btn-success{background:var(--success);color:#fff}
+.btn-sm{font-size:.78rem;padding:.4rem .8rem;border-radius:8px}
+.btn-icon{width:36px;height:36px;padding:0;border-radius:8px}
+.badge{display:inline-flex;align-items:center;font-size:.72rem;font-weight:600;padding:.25rem .6rem;border-radius:6px}
+.badge-blue{background:rgba(59,130,246,.18);color:var(--accent2)}.badge-green{background:rgba(16,185,129,.18);color:#34d399}
+.badge-yellow{background:rgba(245,158,11,.18);color:#fbbf24}.badge-red{background:rgba(239,68,68,.18);color:#f87171}
+.badge-gray{background:rgba(100,116,139,.18);color:var(--muted)}.badge-pink{background:rgba(236,72,153,.18);color:#f472b6}
+input,select,textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--font-body);font-size:.9rem;padding:.65rem .9rem;outline:none;transition:border-color .18s}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+select option{background:var(--surface2)}
+label{display:block;font-size:.8rem;font-weight:500;color:var(--muted);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.05em}
+.form-group{margin-bottom:1rem}
+.alert{border-radius:10px;padding:.75rem 1rem;font-size:.875rem}
+.alert-danger{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#f87171}
+.alert-success{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);color:#34d399}
+.spinner{display:inline-block;width:20px;height:20px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.divider{height:1px;background:var(--border);margin:1rem 0}
+.text-muted{color:var(--muted)}.text-accent{color:var(--accent)}.text-success{color:var(--success)}.text-danger{color:var(--danger)}.text-warning{color:var(--warning)}
+h1,h2,h3,h4,h5{font-family:var(--font-head);font-weight:700}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius);padding:1.1rem 1.25rem}
+.stat-val{font-family:var(--font-head);font-size:1.8rem;font-weight:800;line-height:1}
+.stat-lbl{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:.35rem}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem}
+.list-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem;transition:border-color .18s}
+.list-item:hover{border-color:rgba(59,130,246,.3)}
+.progress-bar-wrap{background:rgba(255,255,255,.08);border-radius:100px;height:8px;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s ease}
+.tab-row{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.tab-row::-webkit-scrollbar{display:none}
+.tab-btn{background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--muted);cursor:pointer;font-family:var(--font-body);font-size:.8rem;font-weight:500;padding:.45rem .9rem;white-space:nowrap;transition:all .18s}
+.tab-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:20px 20px 0 0;max-height:90vh;overflow-y:auto;padding:1.5rem;width:100%;max-width:540px;animation:slideUp .25s ease}
+@media(min-width:600px){.modal-overlay{align-items:center}.modal-box{border-radius:20px;max-height:85vh}}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.chip-group{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:.8rem;padding:.35rem .75rem;transition:all .15s;color:var(--muted);background:transparent}
+.chip.selected{background:var(--accent);border-color:var(--accent);color:#fff}
+.navbar{align-items:center;background:rgba(7,14,28,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;padding:.75rem 1rem;position:sticky;top:0;z-index:100}
+.navbar-brand{display:flex;align-items:center;gap:.6rem;font-family:var(--font-head);font-weight:800;font-size:1rem;color:var(--text)}
+.navbar-actions{display:flex;gap:.5rem;align-items:center}
+.notif-dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;background:var(--danger);border-radius:50%;border:2px solid var(--bg)}
+.role-COORDINATORE{background:rgba(245,158,11,.2);color:#fbbf24}.role-TUTOR{background:rgba(16,185,129,.2);color:#34d399}
+.role-DOCENTE{background:rgba(139,92,246,.2);color:#a78bfa}.role-STUDENTE{background:rgba(59,130,246,.2);color:var(--accent2)}
+.role-ORIENTATRICE{background:rgba(236,72,153,.2);color:#f472b6}
+.role-ORIENTATORE{background:rgba(236,72,153,.2);color:#f472b6}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;position:relative;z-index:1}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;max-width:420px;padding:2rem 2rem 2.5rem;width:100%}
+.login-logo{text-align:center;margin-bottom:1.5rem}
+.main{max-width:720px;margin:0 auto;padding:1.25rem 1rem 6rem}
+.page-header{margin-bottom:1.25rem}
+.page-header h2{font-size:1.3rem;margin-bottom:.2rem}
+.page-header p{color:var(--muted);font-size:.85rem}
+.section-title{font-family:var(--font-head);font-size:.9rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.75rem}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(7,14,28,.97);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:.5rem .25rem calc(.5rem + env(safe-area-inset-bottom));z-index:100}
+.bnav-item{align-items:center;background:none;border:none;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;font-family:var(--font-body);font-size:.58rem;font-weight:500;gap:3px;padding:.35rem .2rem;border-radius:8px;transition:all .18s;position:relative}
+.bnav-item.active{color:var(--accent)}
+.bnav-item .bicon{font-size:1.15rem;line-height:1}
+.bnav-dot{position:absolute;top:0;right:2px;width:8px;height:8px;background:var(--danger);border-radius:50%;border:2px solid var(--bg)}
+.schedule-day{margin-bottom:1.25rem}
+.day-label{font-family:var(--font-head);font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
+.day-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.lesson-card{background:var(--surface2);border-left:3px solid var(--accent);border-radius:10px;padding:.75rem 1rem;margin-bottom:.5rem}
+.lesson-card.today{border-left-color:var(--gold)}
+.lesson-time{font-size:.75rem;color:var(--muted);margin-bottom:.2rem}
+.lesson-uf{font-weight:600;font-size:.9rem;margin-bottom:.15rem}
+.lesson-meta{font-size:.75rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.5rem}
+.voto-30{color:#10b981}.voto-high{color:#60a5fa}.voto-mid{color:#f59e0b}.voto-low{color:#ef4444}
+.materia-block{margin-bottom:1rem}
+.materia-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.materia-name{font-weight:600;font-size:.9rem}
+.media-chip{font-family:var(--font-head);font-size:1rem;font-weight:800}
+.voti-list{display:flex;flex-wrap:wrap;gap:.5rem}
+.voto-pill{align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:8px;display:flex;flex-direction:column;font-family:var(--font-head);gap:1px;padding:.5rem .75rem;min-width:60px;text-align:center}
+.voto-pill .v-num{font-size:1.15rem;font-weight:800}
+.voto-pill .v-date{font-size:.62rem;color:var(--muted)}
+.comm-card{border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:1rem;margin-bottom:.6rem;cursor:pointer;transition:all .18s;position:relative}
+.comm-card:hover{border-color:rgba(59,130,246,.3)}.comm-card.unread{border-left:3px solid var(--accent)}.comm-card.unread::after{content:'';position:absolute;top:10px;right:10px;width:9px;height:9px;background:var(--danger);border-radius:50%;border:2px solid var(--surface)}
+.comm-title{font-weight:600;font-size:.95rem;margin-bottom:.25rem}
+.comm-meta{font-size:.75rem;color:var(--muted);display:flex;gap:.75rem;flex-wrap:wrap}
+.comm-preview{font-size:.82rem;color:var(--muted);margin-top:.35rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.evento-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:.6rem;display:flex;gap:.85rem;align-items:flex-start}
+.evento-data{flex-shrink:0;width:52px;text-align:center;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.4rem .2rem}
+.evento-data .ed-num{font-family:var(--font-head);font-size:1.3rem;font-weight:800;line-height:1.1}
+.evento-data .ed-gg{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.fig-chip{display:inline-flex;align-items:center;gap:4px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:.18rem .45rem;font-size:.72rem;margin:2px 2px 0 0}
+.contatto-row{display:flex;align-items:center;gap:.6rem;padding:.55rem .3rem;border-bottom:1px solid var(--border)}
+.contatto-row:last-child{border-bottom:none}
+.tabellone-row:hover td{background:rgba(59,130,246,.06)!important}
+@media(max-width:420px){.grid-2{grid-template-columns:1fr}.grid-3{grid-template-columns:1fr 1fr}.stat-val{font-size:1.5rem}.navbar-brand span{display:none}.main{padding:1rem .875rem 5.5rem}}
+.fade-in{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
+/* ── Aula virtuale ── */
+.av-link{color:var(--accent2);text-decoration:none}
+.av-aula-card{display:block;width:100%;text-align:left;cursor:pointer;color:var(--text);font-family:var(--font-body);margin-bottom:.6rem}
+.av-aula-card:hover{border-color:rgba(59,130,246,.45)}
+.av-aula-top{display:flex;gap:.75rem;align-items:flex-start}
+.av-ico{flex-shrink:0;width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#1d4ed8);display:flex;align-items:center;justify-content:center;font-size:1.25rem}
+.av-ico.y2{background:linear-gradient(135deg,var(--gold),#b45309)}
+.av-aula-name{font-weight:600;font-size:.95rem;line-height:1.3}
+.av-meta{font-size:.75rem;color:var(--muted);display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.3rem}
+.av-hero{background:linear-gradient(135deg,rgba(59,130,246,.22),rgba(13,26,46,.9));border:1px solid rgba(59,130,246,.3);border-radius:var(--card-radius);padding:1.1rem 1.25rem;margin-bottom:1rem;position:relative;z-index:1}
+.av-hero h2{font-size:1.15rem;line-height:1.3}
+.av-hero p{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+.av-back{background:none;border:none;color:var(--accent2);font-family:var(--font-body);font-size:.85rem;cursor:pointer;padding:.2rem 0;margin-bottom:.6rem;position:relative;z-index:1}
+.av-post{margin-bottom:.7rem}
+.av-post-head{display:flex;align-items:center;gap:.6rem;margin-bottom:.55rem}
+.av-avatar{width:34px;height:34px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:700;font-size:.8rem;flex-shrink:0}
+.av-text{white-space:pre-wrap;word-wrap:break-word;font-size:.9rem}
+.av-files{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}
+.av-file{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.4rem .65rem;font-size:.78rem;color:var(--text);cursor:pointer;font-family:var(--font-body);max-width:100%}
+.av-file:hover{border-color:var(--accent)}
+.av-file span.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px}
+.av-file .x{color:var(--danger);margin-left:2px;font-weight:700}
+.av-task{display:flex;gap:.75rem;align-items:center;cursor:pointer;margin-bottom:.55rem;width:100%;text-align:left;font-family:var(--font-body);color:var(--text)}
+.av-task:hover{border-color:rgba(59,130,246,.45)}
+.av-task .av-ico{width:38px;height:38px;font-size:1.05rem;background:var(--surface2);border:1px solid var(--border)}
+.av-task-body{flex:1;min-width:0}
+.av-task-title{font-weight:600;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av-switch{display:flex;gap:.5rem}
+.av-switch button{flex:1;border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:10px;padding:.6rem .5rem;font-family:var(--font-body);font-size:.82rem;cursor:pointer;transition:all .15s}
+.av-switch button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.av-hint{font-size:.75rem;color:var(--muted);margin-top:.4rem}
+.av-student{display:flex;align-items:center;gap:.7rem;padding:.65rem .2rem;border-bottom:1px solid var(--border);cursor:pointer;width:100%;background:none;border-left:none;border-right:none;border-top:none;text-align:left;font-family:var(--font-body);color:var(--text)}
+.av-student:last-child{border-bottom:none}
+.av-student:hover{background:rgba(59,130,246,.06)}
+.av-voto-big{font-family:var(--font-head);font-size:2.2rem;font-weight:800;line-height:1}
+.av-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.65rem 1rem;font-size:.85rem;z-index:3000;max-width:90vw;box-shadow:0 4px 24px rgba(0,0,0,.5)}
+.av-toast.err{border-color:rgba(239,68,68,.5);color:#f87171}
+.av-toast.ok{border-color:rgba(16,185,129,.5);color:#34d399}
+.av-empty{text-align:center;color:var(--muted);padding:2rem 1rem;font-size:.9rem}
+.av-empty .big{font-size:2.2rem;margin-bottom:.4rem}
+.av-prog{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+input[type=file]{padding:.5rem;font-size:.8rem}
+input[type=datetime-local]{color-scheme:dark}
+.bnav-item.link{text-decoration:none}
+</style>
+</head>
+<body>
+
+<nav id="navbar" class="navbar hide">
+  <div class="navbar-brand">
+    <img src="https://raw.githubusercontent.com/slammix1559/ITS/main/logoITS.png" alt="ITS" style="height:80px;width:auto;display:block">
+  </div>
+  <div class="navbar-actions">
+    <a class="btn btn-sm btn-outline" href="index.html" title="Torna al Libretto digitale">&#128216; Libretto digitale</a>
+    <button class="btn btn-sm btn-outline" onclick="esci()">Esci</button>
+  </div>
+</nav>
+
+<div id="view-nologin" class="login-wrap hide">
+  <div class="login-card" style="text-align:center">
+    <img src="https://raw.githubusercontent.com/slammix1559/ITS/main/logoITS.png" alt="ITS" style="height:150px;width:auto;display:block;margin:0 auto 1rem">
+    <h3 style="margin-bottom:.5rem">Aula virtuale</h3>
+    <p style="color:var(--muted);font-size:.9rem;margin-bottom:1.25rem" id="nologin-msg">Per entrare accedi con le stesse credenziali del Libretto digitale.</p>
+    <a class="btn btn-primary" style="width:100%" href="index.html">&#128216; Vai al Libretto digitale per accedere</a>
+  </div>
+</div>
+
+<div id="view-app" class="hide">
+  <div class="main">
+    <div id="app" class="fade-in"></div>
+  </div>
+</div>
+
+<div id="bottom-nav" class="bottom-nav hide">
+  <a class="bnav-item link" href="index.html"><span class="bicon">&#128216;</span>Libretto</a>
+  <button class="bnav-item active" id="bnav-aule" onclick="location.hash='#aule'"><span class="bicon">&#127979;</span>Aule</button>
+  <button class="bnav-item" id="bnav-todo" onclick="location.hash='#todo'"><span class="bicon">&#9989;</span><span id="todo-label">Compiti</span></button>
+</div>
+
+<div id="modal" class="modal-overlay hide" onclick="if(event.target===this)chiudiModal()">
+  <div class="modal-box" id="modal-box"></div>
+</div>
+
+<script>
+const API_URL="https://script.google.com/macros/s/AKfycbxohEO2opD6VJXudoJlvMBCqbCKzaKpXkdasz9CK01xw9QT9VP6LNIu4SfrNjcgTPRrVw/exec";
+const MAX_MB=10;
+let _token=localStorage.getItem("its_token")||null;
+let _user=null;
+try{_user=JSON.parse(localStorage.getItem("its_user"));}catch(e){}
+let _tab="bacheca",_filtroAnno="tutte",_filtroTodo="tutti",_q="";
+let _aulaCorrente=null,_compCorrente=null,_consCache={};
+let _pend={post:[],compito:[],consegna:[]},_keep=[],_valutato=false;
+
+const $=id=>document.getElementById(id);
+const SH=id=>$(id).classList.remove("hide");
+const HD=id=>$(id).classList.add("hide");
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function votoClass(v){if(v===30)return"voto-30";if(v>=27)return"voto-high";if(v>=21)return"voto-mid";return"voto-low";}
+function ruoloLabel(r){return{COORDINATORE:"Coordinatore",TUTOR:"Tutor",DOCENTE:"Docente",STUDENTE:"Studente"}[r]||r;}
+function p2(n){return String(n).padStart(2,"0");}
+function fmtDT(ms){if(!ms)return"";const d=new Date(Number(ms));return p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear()+" "+p2(d.getHours())+":"+p2(d.getMinutes());}
+function fmtD(ms){if(!ms)return"";const d=new Date(Number(ms));return p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear();}
+function toLocalInput(ms){if(!ms)return"";const d=new Date(Number(ms));return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+"T"+p2(d.getHours())+":"+p2(d.getMinutes());}
+function fmtSize(b){b=Number(b)||0;return b<1024?b+" B":b<1048576?Math.round(b/1024)+" KB":(b/1048576).toFixed(1)+" MB";}
+function iniziali(n){return String(n||"?").split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join("")||"?";}
+function nomeAula(n){return String(n||"").replace(/^UF\s*\d+\s*[-–:]?\s*/i,"")||n;}
+function numUF(n){const m=String(n||"").match(/^UF\s*(\d+)/i);return m?"UF"+m[1]:"";}
+function toast(msg,tipo){const t=document.createElement("div");t.className="av-toast "+(tipo||"");t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3200);}
+function staff(){return _user&&(_user.ruolo==="COORDINATORE"||_user.ruolo==="TUTOR");}
+function isStudente(){return _user&&_user.ruolo==="STUDENTE";}
+
+async function api(action,payload){
+  let r;
+  try{r=await fetch(API_URL,{method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,payload:payload||{},token:_token||""})});}
+  catch(e){throw new Error("Impossibile raggiungere il server.");}
+  let d;
+  try{d=await r.json();}catch(e){throw new Error("Risposta server non valida.");}
+  if(d&&d.code==="AUTH"){sessioneScaduta(d.error||d.message);throw new Error("Sessione scaduta.");}
+  if(!d||d.success===false)throw new Error((d&&(d.message||d.error))||"Errore sconosciuto.");
+  return d;
+}
+function sessioneScaduta(msg){
+  _token=null;try{localStorage.removeItem("its_token");}catch(e){}
+  HD("view-app");HD("navbar");HD("bottom-nav");SH("view-nologin");
+  $("nologin-msg").textContent="Sessione scaduta o non presente. Accedi dal Libretto digitale: poi torna qui.";
+}
+function esci(){
+  if(_token)fetch(API_URL,{method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"logout",payload:{},token:_token})}).catch(()=>{});
+  _token=null;_user=null;try{localStorage.removeItem("its_token");localStorage.removeItem("its_user");}catch(e){}
+  location.href="index.html";
+}
+
+/* ───────── Modali ───────── */
+function apriModal(html){$("modal-box").innerHTML=html;SH("modal");}
+function chiudiModal(){HD("modal");$("modal-box").innerHTML="";}
+
+/* ───────── File ───────── */
+function chipFile(f,rimuovi){
+  return `<span class="av-file"><span>&#128206;</span><span class="n">${esc(f.nome||f.name)}</span>${rimuovi?`<span class="x" data-rm="${esc(rimuovi)}">&#10005;</span>`:""}</span>`;
+}
+function allegatiHTML(list){
+  if(!list||!list.length)return"";
+  return `<div class="av-files">`+list.map(f=>`<button class="av-file" data-key="${esc(f.key)}"><span>&#128206;</span><span class="n">${esc(f.nome)}</span><span class="text-muted">${fmtSize(f.size)}</span></button>`).join("")+`</div>`;
+}
+async function apriFile(key){
+  const w=window.open("","_blank");
+  try{
+    const r=await api("avGetLink",{key});
+    if(w)w.location.href=r.url;else location.href=r.url;
+  }catch(e){if(w)w.close();toast(e.message,"err");}
+}
+document.addEventListener("click",function(ev){
+  const k=ev.target.closest("[data-key]");
+  if(k){ev.preventDefault();apriFile(k.getAttribute("data-key"));return;}
+  const rm=ev.target.closest("[data-rm]");
+  if(rm){
+    const [sc,i]=rm.getAttribute("data-rm").split(":");
+    if(sc==="keep")_keep.splice(+i,1);else _pend[sc].splice(+i,1);
+    ridisegnaPend(sc);
+  }
+});
+function pendHTML(sc){
+  const a=[];
+  if(sc==="consegna")_keep.forEach((f,i)=>a.push(chipFile(f,"keep:"+i)));
+  _pend[sc].forEach((f,i)=>a.push(chipFile(f,sc+":"+i)));
+  return a.length?`<div class="av-files" style="margin-top:.5rem">${a.join("")}</div>`:"";
+}
+function ridisegnaPend(sc){const el=$("pend-"+sc);if(el)el.innerHTML=pendHTML(sc);}
+function scegliFile(sc,input){
+  const files=Array.from(input.files||[]);
+  files.forEach(f=>{
+    if(f.size>MAX_MB*1048576){toast(f.name+": supera "+MAX_MB+" MB.","err");return;}
+    if(_pend[sc].length+(sc==="consegna"?_keep.length:0)>=10){toast("Massimo 10 file.","err");return;}
+    _pend[sc].push(f);
+  });
+  input.value="";ridisegnaPend(sc);
+}
+function leggiBase64(file){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onerror=()=>rej(new Error("Impossibile leggere "+file.name));
+    fr.onload=()=>{const s=String(fr.result);res(s.substring(s.indexOf(",")+1));};
+    fr.readAsDataURL(file);
+  });
+}
+async function caricaFile(aulaId,sc,progEl){
+  const out=[],files=_pend[sc];
+  for(let i=0;i<files.length;i++){
+    if(progEl)progEl.textContent="Caricamento file "+(i+1)+" di "+files.length+"…";
+    const dati=await leggiBase64(files[i]);
+    const r=await api("avUpload",{aulaId,scope:sc,nome:files[i].name,tipo:files[i].type||"application/octet-stream",dati});
+    out.push(r.allegato);
+  }
+  return out;
+}
+function filePicker(sc){
+  return `<div class="form-group"><label>Allegati (max ${MAX_MB} MB ciascuno)</label><input type="file" multiple onchange="scegliFile('${sc}',this)"><div id="pend-${sc}">${pendHTML(sc)}</div></div>`;
+}
+
+/* ───────── Router ───────── */
+function route(){
+  if(!_token||!_user){sessioneScaduta();return;}
+  const h=decodeURIComponent(location.hash.slice(1));
+  const i=h.indexOf("=");
+  const k=i<0?h:h.slice(0,i),v=i<0?"":h.slice(i+1);
+  $("bnav-aule").classList.toggle("active",k!=="todo");
+  $("bnav-todo").classList.toggle("active",k==="todo");
+  window.scrollTo(0,0);
+  if(k==="aula")vediAula(v);
+  else if(k==="compito")vediCompito(v);
+  else if(k==="todo")vediTodo();
+  else vediAule();
+}
+window.addEventListener("hashchange",route);
+function caricamento(){$("app").innerHTML=`<div style="text-align:center;padding:3rem"><div class="spinner"></div></div>`;}
+function errore(e){$("app").innerHTML=`<div class="alert alert-danger" style="margin-bottom:.75rem">${esc(e.message)}</div><button class="btn btn-outline" onclick="route()">Riprova</button>`;}
+
+/* ───────── Elenco aule ───────── */
+async function vediAule(){
+  caricamento();
+  try{
+    const r=await api("avGetAule",{});
+    const aule=r.aule||[];
+    const multi=staff();
+    let h=`<div class="page-header"><h2>Aula virtuale</h2><p>${isStudente()?"Le aule del tuo anno":staff()?"Tutte le aule":"Le tue aule"}</p></div>`;
+    if(multi){
+      h+=`<div class="tab-row" style="margin-bottom:.75rem">`+["tutte","1","2"].map(a=>`<button class="tab-btn${_filtroAnno===a?" active":""}" onclick="_filtroAnno='${a}';vediAule()">${a==="tutte"?"Tutte":a+"° anno"}</button>`).join("")+`</div>`;
+      h+=`<div class="form-group"><input type="search" id="q-aule" placeholder="Cerca un'aula…" value="${esc(_q)}" oninput="_q=this.value;filtraAule()"></div>`;
+    }
+    if(!aule.length){
+      h+=`<div class="av-empty"><div class="big">&#127979;</div>Non ci sono aule associate al tuo profilo.${_user.ruolo==="DOCENTE"?"<br>Controlla che nel foglio docenti siano indicati UF e anno.":""}</div>`;
+    }else{
+      h+=`<div id="lista-aule">`+aule.map(a=>cardAula(a)).join("")+`</div>`;
+    }
+    $("app").innerHTML=h;
+    window._aule=aule;
+    if(multi)filtraAule();
+    aggiornaBadge(aule);
+  }catch(e){errore(e);}
+}
+function cardAula(a){
+  const bd=[];
+  if(isStudente()){if(a.daConsegnare>0)bd.push(`<span class="badge badge-yellow">${a.daConsegnare} da consegnare</span>`);}
+  else if(a.daValutare>0)bd.push(`<span class="badge badge-pink">${a.daValutare} da valutare</span>`);
+  if(a.nCompiti>0)bd.push(`<span class="badge badge-gray">${a.nCompiti} compit${a.nCompiti===1?"o":"i"}</span>`);
+  if(staff())bd.push(`<span class="badge badge-blue">${a.annualita}° anno</span>`);
+  return `<button class="card av-aula-card fade-in" data-anno="${a.annualita}" data-nome="${esc((a.nome||"").toLowerCase())}" onclick="location.hash='#aula=${a.id}'">
+    <div class="av-aula-top"><div class="av-ico${a.annualita==="2"?" y2":""}">&#127979;</div>
+    <div style="flex:1;min-width:0"><div class="av-aula-name">${esc(a.nome)}</div>
+    <div class="av-meta">${a.ultimoPost?`<span>Ultimo avviso: ${fmtD(a.ultimoPost)}</span>`:`<span>Nessun avviso</span>`}</div>
+    ${bd.length?`<div style="display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.5rem">${bd.join("")}</div>`:""}</div></div></button>`;
+}
+function filtraAule(){
+  const q=_q.trim().toLowerCase();
+  document.querySelectorAll("#lista-aule .av-aula-card").forEach(el=>{
+    const okA=_filtroAnno==="tutte"||el.getAttribute("data-anno")===_filtroAnno;
+    const okQ=!q||el.getAttribute("data-nome").indexOf(q)>=0;
+    el.style.display=(okA&&okQ)?"":"none";
+  });
+}
+function aggiornaBadge(aule){
+  const n=aule.reduce((s,a)=>s+(isStudente()?(a.daConsegnare||0):(a.daValutare||0)),0);
+  $("todo-label").innerHTML="Compiti"+(n>0?` <span class="badge badge-red" style="padding:.05rem .35rem;font-size:.6rem">${n}</span>`:"");
+}
+
+/* ───────── Aula (bacheca + compiti) ───────── */
+async function vediAula(id){
+  caricamento();
+  try{
+    const r=await api("avGetAula",{aulaId:id});
+    _aulaCorrente=r;
+    disegnaAula();
+  }catch(e){errore(e);}
+}
+function disegnaAula(){
+  const r=_aulaCorrente,a=r.aula;
+  const nDaFare=(r.compiti||[]).filter(c=>isStudente()?(c.stato==="DA_CONSEGNARE"||c.stato==="SCADUTO"):c.daValutare>0).length;
+  let h=`<button class="av-back" onclick="location.hash='#aule'">&#8592; Tutte le aule</button>
+  <div class="av-hero"><h2>${esc(a.nome)}</h2><p>${a.annualita}° anno${r.gestisce?" · Gestisci questa aula":r.ruolo==="TUTOR"?" · Sola lettura":""}</p></div>
+  <div class="tab-row" style="margin-bottom:1rem">
+    <button class="tab-btn${_tab==="bacheca"?" active":""}" onclick="_tab='bacheca';disegnaAula()">Bacheca</button>
+    <button class="tab-btn${_tab==="compiti"?" active":""}" onclick="_tab='compiti';disegnaAula()">Compiti${nDaFare?` (${nDaFare})`:""}</button>
+  </div>`;
+  h+=_tab==="bacheca"?htmlBacheca(r):htmlCompiti(r);
+  $("app").innerHTML=h;
+}
+function htmlBacheca(r){
+  let h="";
+  if(r.gestisce){
+    h+=`<div class="card" style="margin-bottom:1rem"><div class="section-title" style="margin-bottom:.5rem">Nuovo messaggio o materiale</div>
+      <div class="form-group"><textarea id="post-testo" rows="3" placeholder="Scrivi un avviso per gli studenti…"></textarea></div>
+      ${filePicker("post")}
+      <div id="post-prog" class="av-prog"></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:.5rem" id="btn-post" onclick="pubblicaPost()">Pubblica in bacheca</button></div>`;
+  }
+  if(!r.posts.length)return h+`<div class="av-empty"><div class="big">&#128172;</div>Nessun messaggio in bacheca${r.gestisce?"":" per ora"}.</div>`;
+  return h+r.posts.map(p=>`<div class="card av-post fade-in">
+    <div class="av-post-head"><div class="av-avatar">${esc(iniziali(p.autore))}</div>
+    <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:.88rem">${esc(p.autore)}</div><div class="text-muted" style="font-size:.72rem">${fmtDT(p.data)}</div></div>
+    ${p.eliminabile?`<button class="btn btn-sm btn-outline btn-icon" title="Elimina" onclick="eliminaPost('${esc(p.id)}')">&#128465;</button>`:""}</div>
+    ${p.testo?`<div class="av-text">${esc(p.testo)}</div>`:""}${allegatiHTML(p.allegati)}</div>`).join("");
+}
+async function pubblicaPost(){
+  const testo=$("post-testo").value.trim();
+  if(!testo&&!_pend.post.length)return toast("Scrivi un messaggio o allega un file.","err");
+  const b=$("btn-post");b.disabled=true;
+  try{
+    const allegati=await caricaFile(_aulaCorrente.aula.id,"post",$("post-prog"));
+    $("post-prog").textContent="Pubblicazione…";
+    await api("avCreaPost",{aulaId:_aulaCorrente.aula.id,testo,allegati});
+    _pend.post=[];toast("Pubblicato.","ok");vediAula(_aulaCorrente.aula.id);
+  }catch(e){b.disabled=false;$("post-prog").textContent="";toast(e.message,"err");}
+}
+async function eliminaPost(id){
+  if(!confirm("Eliminare questo messaggio e i suoi allegati?"))return;
+  try{await api("avEliminaPost",{id});toast("Eliminato.","ok");vediAula(_aulaCorrente.aula.id);}catch(e){toast(e.message,"err");}
+}
+
+/* ───────── Compiti ───────── */
+function statoBadge(c){
+  if(isStudente()){
+    if(c.stato==="VALUTATA")return c.valutato&&c.voto!=null?`<span class="badge badge-green">Voto ${c.voto}/30</span>`:`<span class="badge badge-green">Restituito</span>`;
+    if(c.stato==="CONSEGNATA")return `<span class="badge badge-blue">Consegnato${c.inRitardo?" in ritardo":""}</span>`;
+    if(c.stato==="SCADUTO")return `<span class="badge badge-red">Scaduto</span>`;
+    return `<span class="badge badge-yellow">Da consegnare</span>`;
+  }
+  return `<span class="badge badge-gray">${c.consegnati||0}/${c.totale||0} consegnati</span>`+(c.daValutare>0?` <span class="badge badge-pink">${c.daValutare} da valutare</span>`:"");
+}
+function cardCompito(c,conAula){
+  const ico=isStudente()?(c.stato==="VALUTATA"?"&#9989;":c.stato==="CONSEGNATA"?"&#128228;":c.stato==="SCADUTO"?"&#9888;&#65039;":"&#128221;"):"&#128221;";
+  return `<button class="card card-sm av-task fade-in" onclick="location.hash='#compito=${esc(c.id)}'">
+    <div class="av-ico">${ico}</div>
+    <div class="av-task-body"><div class="av-task-title">${esc(c.titolo)}</div>
+    <div class="av-meta">${conAula&&c.aulaNome?`<span>${esc(numUF(c.aulaNome)||nomeAula(c.aulaNome))}</span>`:""}<span>${c.scadenza?"Scade "+fmtDT(c.scadenza):"Nessuna scadenza"}</span>${c.valutato?`<span>&#127891; In Libretto</span>`:""}</div>
+    <div style="margin-top:.4rem;display:flex;gap:.35rem;flex-wrap:wrap">${statoBadge(c)}</div></div></button>`;
+}
+function htmlCompiti(r){
+  let h="";
+  if(r.gestisce)h+=`<button class="btn btn-primary" style="width:100%;margin-bottom:1rem" onclick="modalCompito()">&#10133; Assegna compito</button>`;
+  if(!r.compiti.length)return h+`<div class="av-empty"><div class="big">&#128221;</div>Nessun compito assegnato.</div>`;
+  return h+r.compiti.map(c=>cardCompito(c,false)).join("");
+}
+
+async function vediTodo(){
+  caricamento();
+  try{
+    const r=await api("avGetTodo",{});
+    let lista=r.compiti||[];
+    const st=isStudente();
+    const filtri=st?[["tutti","Tutti"],["fare","Da fare"],["fatti","Completati"]]:[["tutti","Tutti"],["fare","Da valutare"]];
+    let f=lista;
+    if(_filtroTodo==="fare")f=lista.filter(c=>st?(c.stato==="DA_CONSEGNARE"||c.stato==="SCADUTO"):c.daValutare>0);
+    if(_filtroTodo==="fatti"&&st)f=lista.filter(c=>c.stato==="CONSEGNATA"||c.stato==="VALUTATA");
+    if(st&&_filtroTodo==="fare")f.sort((a,b)=>(a.scadenza||9e15)-(b.scadenza||9e15));
+    const n=lista.filter(c=>st?(c.stato==="DA_CONSEGNARE"||c.stato==="SCADUTO"):c.daValutare>0).length;
+    $("todo-label").innerHTML="Compiti"+(n>0?` <span class="badge badge-red" style="padding:.05rem .35rem;font-size:.6rem">${n}</span>`:"");
+    $("app").innerHTML=`<div class="page-header"><h2>Compiti</h2><p>${st?"Tutti i compiti delle tue aule":"I compiti delle tue aule"}</p></div>
+      <div class="tab-row" style="margin-bottom:1rem">${filtri.map(x=>`<button class="tab-btn${_filtroTodo===x[0]?" active":""}" onclick="_filtroTodo='${x[0]}';vediTodo()">${x[1]}</button>`).join("")}</div>`+
+      (f.length?f.map(c=>cardCompito(c,true)).join(""):`<div class="av-empty"><div class="big">&#127881;</div>Niente da mostrare qui.</div>`);
+  }catch(e){errore(e);}
+}
+
+/* Crea / modifica compito */
+function modalCompito(edit){
+  const c=edit?_compCorrente.compito:null;
+  _pend.compito=[];_valutato=c?!!c.valutato:false;
+  apriModal(`<h3 style="margin-bottom:1rem">${c?"Modifica compito":"Assegna compito"}</h3>
+    <div class="form-group"><label>Titolo</label><input type="text" id="c-titolo" maxlength="150" placeholder="Es. Schema del circuito" value="${c?esc(c.titolo):""}"></div>
+    <div class="form-group"><label>Istruzioni (facoltative)</label><textarea id="c-descr" rows="4" placeholder="Spiega cosa devono consegnare gli studenti…">${c?esc(c.descrizione):""}</textarea></div>
+    <div class="form-group"><label>Scadenza (facoltativa)</label><input type="datetime-local" id="c-scad" value="${c?toLocalInput(c.scadenza):""}"></div>
+    ${c?`<div class="alert" style="background:var(--surface2);border:1px solid var(--border);font-size:.8rem;margin-bottom:1rem">${c.valutato?"Questo compito è valutato: il voto confluisce nel Libretto digitale.":"Compito senza valutazione."} (non modificabile)</div>`:
+    `<div class="form-group"><label>Valutazione nel Libretto digitale</label>
+      <div class="av-switch"><button id="sw-no" class="on" onclick="setVal(false)">Nessun voto</button><button id="sw-si" onclick="setVal(true)">&#127891; Il voto confluisce nel Libretto</button></div>
+      <div class="av-hint" id="sw-hint">Il compito si consegna e si restituisce con un commento, senza voto.</div></div>
+    ${filePicker("compito")}`}
+    <div id="c-prog" class="av-prog"></div>
+    <div id="c-err" class="alert alert-danger hide" style="margin-bottom:.75rem"></div>
+    <button class="btn btn-primary" style="width:100%;margin-bottom:.5rem" id="btn-c" onclick="${c?`salvaCompito('${esc(c.id)}')`:"creaCompito()"}">${c?"Salva modifiche":"Assegna"}</button>
+    <button class="btn btn-outline" style="width:100%" onclick="chiudiModal()">Annulla</button>`);
+}
+function setVal(v){
+  _valutato=v;
+  $("sw-no").classList.toggle("on",!v);$("sw-si").classList.toggle("on",v);
+  $("sw-hint").textContent=v?"Dopo la correzione inserirai un voto in trentesimi: lo studente lo troverà in Voti, nel Libretto digitale.":"Il compito si consegna e si restituisce con un commento, senza voto.";
+}
+function leggiCompitoForm(){
+  const titolo=$("c-titolo").value.trim();
+  if(!titolo){$("c-err").textContent="Inserisci il titolo.";SH("c-err");return null;}
+  const s=$("c-scad").value;let scad=null;
+  if(s){scad=new Date(s).getTime();if(!isFinite(scad)){$("c-err").textContent="Scadenza non valida.";SH("c-err");return null;}}
+  return {titolo,descrizione:$("c-descr").value.trim(),scadenza:scad};
+}
+async function creaCompito(){
+  const d=leggiCompitoForm();if(!d)return;HD("c-err");
+  const b=$("btn-c");b.disabled=true;
+  try{
+    const allegati=await caricaFile(_aulaCorrente.aula.id,"compito",$("c-prog"));
+    $("c-prog").textContent="Pubblicazione…";
+    await api("avCreaCompito",Object.assign({aulaId:_aulaCorrente.aula.id,valutato:_valutato,allegati},d));
+    chiudiModal();_pend.compito=[];_tab="compiti";toast("Compito assegnato.","ok");vediAula(_aulaCorrente.aula.id);
+  }catch(e){b.disabled=false;$("c-prog").textContent="";$("c-err").textContent=e.message;SH("c-err");}
+}
+async function salvaCompito(id){
+  const d=leggiCompitoForm();if(!d)return;HD("c-err");
+  const b=$("btn-c");b.disabled=true;
+  try{await api("avModificaCompito",Object.assign({id},d));chiudiModal();toast("Salvato.","ok");route();}
+  catch(e){b.disabled=false;$("c-err").textContent=e.message;SH("c-err");}
+}
+async function eliminaCompito(id,aulaId){
+  if(!confirm("Eliminare il compito? Le consegne non saranno più visibili. I voti già inseriti nel Libretto digitale restano."))return;
+  try{await api("avEliminaCompito",{id});toast("Compito eliminato.","ok");_tab="compiti";location.hash="#aula="+aulaId;}catch(e){toast(e.message,"err");}
+}
+
+/* ───────── Dettaglio compito ───────── */
+async function vediCompito(id){
+  caricamento();
+  try{
+    const r=await api("avGetCompito",{id});
+    _compCorrente=r;_pend.consegna=[];
+    _keep=(r.mia&&r.mia.allegati)?r.mia.allegati.slice():[];
+    _consCache={};(r.consegne||[]).forEach(c=>_consCache[c.email]=c);
+    disegnaCompito();
+  }catch(e){errore(e);}
+}
+function disegnaCompito(){
+  const r=_compCorrente,c=r.compito;
+  let h=`<button class="av-back" onclick="_tab='compiti';location.hash='#aula=${esc(c.aulaId)}'">&#8592; ${esc(nomeAula(c.aulaNome))}</button>
+  <div class="av-hero"><h2>${esc(c.titolo)}</h2>
+    <p>${esc(c.autore)} · ${fmtD(c.data)}</p>
+    <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem">
+      <span class="badge ${c.scadenza&&Date.now()>c.scadenza?"badge-red":"badge-yellow"}">${c.scadenza?"Scade "+fmtDT(c.scadenza):"Nessuna scadenza"}</span>
+      ${c.valutato?`<span class="badge badge-green">&#127891; Il voto va nel Libretto digitale</span>`:`<span class="badge badge-gray">Senza voto</span>`}
+    </div></div>`;
+  if(c.descrizione||(c.allegati&&c.allegati.length))h+=`<div class="card" style="margin-bottom:1rem">${c.descrizione?`<div class="av-text">${esc(c.descrizione)}</div>`:""}${allegatiHTML(c.allegati)}</div>`;
+  if(isStudente())h+=htmlConsegnaStudente(r);else h+=htmlConsegneDocente(r);
+  if(r.gestisce)h+=`<div style="display:flex;gap:.5rem;margin-top:1rem"><button class="btn btn-outline" style="flex:1" onclick="modalCompito(true)">&#9998; Modifica</button><button class="btn btn-outline" style="flex:1;color:var(--danger)" onclick="eliminaCompito('${esc(c.id)}','${esc(c.aulaId)}')">&#128465; Elimina</button></div>`;
+  $("app").innerHTML=h;
+}
+function htmlConsegnaStudente(r){
+  const m=r.mia,c=r.compito;
+  let h=`<div class="card"><div class="section-title">La tua consegna</div>`;
+  if(m&&m.stato==="VALUTATA"){
+    h+=`<div style="text-align:center;padding:.5rem 0 1rem">`+
+      (c.valutato&&m.voto!=null?`<div class="av-voto-big ${votoClass(m.voto)}">${m.voto}<span style="font-size:1rem;color:var(--muted)">/30</span></div><div class="text-muted" style="font-size:.78rem;margin-top:.35rem">Lo trovi anche in <a class="av-link" href="index.html">Libretto digitale &rarr; Voti</a></div>`:`<span class="badge badge-green">Compito restituito</span>`)+`</div>`;
+    if(m.feedback)h+=`<div class="divider"></div><div class="text-muted" style="font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem">Commento del docente</div><div class="av-text">${esc(m.feedback)}</div>`;
+    if(m.testo||m.allegati.length)h+=`<div class="divider"></div><div class="text-muted" style="font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem">Quanto hai consegnato${m.inRitardo?" (in ritardo)":""}</div>${m.testo?`<div class="av-text">${esc(m.testo)}</div>`:""}${allegatiHTML(m.allegati)}`;
+    return h+`</div>`;
+  }
+  if(m)h+=`<div style="margin-bottom:.75rem"><span class="badge badge-blue">Consegnato il ${fmtDT(m.data)}${m.inRitardo?" · in ritardo":""}</span><div class="av-hint">Puoi modificare la consegna finché il docente non la valuta.</div></div>`;
+  else if(c.scadenza&&Date.now()>c.scadenza)h+=`<div class="alert alert-danger" style="margin-bottom:.75rem">La scadenza è passata: puoi comunque consegnare, ma sarà segnato in ritardo.</div>`;
+  h+=`<div class="form-group"><label>Testo (facoltativo)</label><textarea id="cons-testo" rows="4" placeholder="Scrivi qui la tua risposta…">${m?esc(m.testo):""}</textarea></div>
+    ${filePicker("consegna")}
+    <div id="cons-prog" class="av-prog"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:.5rem" id="btn-cons" onclick="inviaConsegna()">${m?"Aggiorna consegna":"Consegna"}</button></div>`;
+  return h;
+}
+async function inviaConsegna(){
+  const c=_compCorrente.compito;
+  const testo=$("cons-testo").value.trim();
+  if(!testo&&!_pend.consegna.length&&!_keep.length)return toast("Aggiungi un testo o un file.","err");
+  const b=$("btn-cons");b.disabled=true;
+  try{
+    const nuovi=await caricaFile(c.aulaId,"consegna",$("cons-prog"));
+    $("cons-prog").textContent="Invio…";
+    const r=await api("avConsegna",{compitoId:c.id,testo,allegati:_keep.concat(nuovi)});
+    toast(r.inRitardo?"Consegnato (in ritardo).":"Consegnato!","ok");vediCompito(c.id);
+  }catch(e){b.disabled=false;$("cons-prog").textContent="";toast(e.message,"err");}
+}
+function badgeStato(s){
+  if(s.stato==="VALUTATA")return _compCorrente.compito.valutato&&s.voto!=null?`<span class="badge badge-green">${s.voto}/30</span>`:`<span class="badge badge-green">Restituito</span>`;
+  if(s.stato==="CONSEGNATA")return `<span class="badge badge-pink">Da valutare</span>`;
+  return `<span class="badge badge-gray">Non consegnato</span>`;
+}
+function htmlConsegneDocente(r){
+  const cs=r.consegne||[];
+  const nC=cs.filter(c=>c.haContenuto).length,nV=cs.filter(c=>c.stato==="VALUTATA").length;
+  let h=`<div class="grid-3" style="margin-bottom:1rem">
+    <div class="stat-card"><div class="stat-val">${cs.length}</div><div class="stat-lbl">Studenti</div></div>
+    <div class="stat-card"><div class="stat-val text-accent">${nC}</div><div class="stat-lbl">Consegnati</div></div>
+    <div class="stat-card"><div class="stat-val text-success">${nV}</div><div class="stat-lbl">Valutati</div></div></div>
+    <div class="card"><div class="section-title">Consegne</div>`;
+  if(!cs.length)return h+`<div class="av-empty">Nessuno studente in questo anno.</div></div>`;
+  h+=cs.map(s=>`<button class="av-student" data-em="${esc(s.email)}" onclick="modalValuta(this.getAttribute('data-em'))">
+    <div class="av-avatar">${esc(iniziali(s.nome))}</div>
+    <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:.88rem">${esc(s.nome)}</div>
+    <div class="text-muted" style="font-size:.72rem">${s.data?"Consegnato "+fmtDT(s.data)+(s.inRitardo?" · in ritardo":""):"—"}</div></div>${badgeStato(s)}</button>`).join("");
+  return h+`</div>`;
+}
+function modalValuta(email){
+  const s=_consCache[email];if(!s)return;
+  const r=_compCorrente,c=r.compito,g=r.gestisce;
+  let h=`<h3 style="margin-bottom:.2rem">${esc(s.nome)}</h3><div class="text-muted" style="font-size:.8rem;margin-bottom:1rem">${esc(c.titolo)}</div>`;
+  if(s.haContenuto){
+    h+=`<div class="card" style="background:var(--surface2);margin-bottom:1rem"><div class="text-muted" style="font-size:.72rem;margin-bottom:.4rem">Consegna del ${fmtDT(s.data)}${s.inRitardo?" · in ritardo":""}</div>${s.testo?`<div class="av-text">${esc(s.testo)}</div>`:""}${allegatiHTML(s.allegati)}</div>`;
+  }else h+=`<div class="alert" style="background:var(--surface2);border:1px solid var(--border);font-size:.82rem;margin-bottom:1rem">Lo studente non ha consegnato nulla${g?" (puoi comunque assegnare una valutazione)":""}.</div>`;
+  if(g){
+    if(c.valutato)h+=`<div class="form-group"><label>Voto (0-30)</label><input type="text" inputmode="decimal" id="v-voto" placeholder="Es. 27" value="${s.voto!=null?esc(s.voto):""}"><div class="av-hint">Il voto viene scritto nel Libretto digitale dello studente (Voti).</div></div>`;
+    h+=`<div class="form-group"><label>Commento (facoltativo)</label><textarea id="v-fb" rows="3" placeholder="Feedback per lo studente…">${esc(s.feedback)}</textarea></div>
+      <div id="v-err" class="alert alert-danger hide" style="margin-bottom:.75rem"></div>
+      <button class="btn btn-primary" style="width:100%;margin-bottom:.5rem" id="btn-v" onclick="salvaValutazione('${esc(email)}')">${c.valutato?"Salva voto":"Restituisci"}</button>
+      ${s.stato==="VALUTATA"?`<button class="btn btn-outline" style="width:100%;margin-bottom:.5rem" onclick="riapri('${esc(email)}')">Riapri consegna${c.valutato?" (toglie il voto dal Libretto)":""}</button>`:""}`;
+  }else if(s.stato==="VALUTATA"){
+    h+=`<div style="text-align:center;margin-bottom:1rem">${badgeStato(s)}</div>${s.feedback?`<div class="av-text">${esc(s.feedback)}</div>`:""}`;
+  }
+  h+=`<button class="btn btn-outline" style="width:100%" onclick="chiudiModal()">Chiudi</button>`;
+  apriModal(h);
+}
+async function salvaValutazione(email){
+  const c=_compCorrente.compito;HD("v-err");
+  const p={compitoId:c.id,emailStudente:email,feedback:$("v-fb").value.trim()};
+  if(c.valutato){
+    const v=$("v-voto").value.trim().replace(",",".");
+    const n=parseFloat(v);
+    if(v===""||isNaN(n)||n<0||n>30){$("v-err").textContent="Inserisci un voto tra 0 e 30.";SH("v-err");return;}
+    p.voto=n;
+  }
+  const b=$("btn-v");b.disabled=true;
+  try{await api("avValuta",p);chiudiModal();toast(c.valutato?"Voto salvato nel Libretto.":"Compito restituito.","ok");vediCompito(c.id);}
+  catch(e){b.disabled=false;$("v-err").textContent=e.message;SH("v-err");}
+}
+async function riapri(email){
+  const c=_compCorrente.compito;
+  if(!confirm("Riaprire la consegna? "+(c.valutato?"Il voto verrà rimosso dal Libretto digitale.":"")))return;
+  try{await api("avValuta",{compitoId:c.id,emailStudente:email,rimuovi:true});chiudiModal();toast("Consegna riaperta.","ok");vediCompito(c.id);}
+  catch(e){toast(e.message,"err");}
+}
+
+/* ───────── Avvio ───────── */
+(function init(){
+  if(!_token||!_user){sessioneScaduta();$("nologin-msg").textContent="Per entrare accedi con le stesse credenziali del Libretto digitale.";return;}
+  HD("view-nologin");SH("view-app");SH("navbar");SH("bottom-nav");
+  if(!location.hash)history.replaceState(null,"","#aule");
+  route();
+})();
+</script>
+</body>
+</html>
