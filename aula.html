@@ -165,6 +165,30 @@ h1,h2,h3,h4,h5{font-family:var(--font-head);font-weight:700}
 input[type=file]{padding:.5rem;font-size:.8rem}
 input[type=datetime-local]{color-scheme:dark}
 .bnav-item.link{text-decoration:none}
+.main.wide{max-width:1040px}
+.ed-bar{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;position:relative;z-index:1}
+.ed-bar h3{font-size:1.15rem}
+.ed-grid{display:grid;grid-template-columns:1fr;gap:1rem;position:relative;z-index:1}
+@media(min-width:860px){.ed-grid{grid-template-columns:minmax(0,1fr) 310px;align-items:start}}
+.ed-static{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.65rem .9rem;font-size:.88rem}
+.ed-modi{display:flex;flex-direction:column;gap:.45rem}
+.ed-modi button{text-align:left;border:1px solid var(--border);background:transparent;color:var(--text);border-radius:10px;padding:.6rem .8rem;font-family:var(--font-body);font-size:.85rem;cursor:pointer;transition:all .15s}
+.ed-modi button small{display:block;color:var(--muted);font-size:.72rem;margin-top:.1rem}
+.ed-modi button.on{background:rgba(59,130,246,.18);border-color:var(--accent)}
+.ed-modi button.on small{color:var(--accent2)}
+.ed-modi button:disabled{opacity:.55;cursor:not-allowed}
+.av-attach{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:.4rem}
+.av-attach-btn{display:flex;flex-direction:column;align-items:center;gap:.35rem;width:84px;padding:.7rem .3rem;background:var(--surface2);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:var(--font-body);font-size:.78rem;cursor:pointer}
+.av-attach-btn span{font-size:1.4rem;line-height:1}
+.av-attach-btn:hover{border-color:var(--accent)}
+.av-check{display:flex!important;align-items:center;gap:.7rem;text-transform:none!important;letter-spacing:0!important;font-size:.9rem!important;color:var(--text)!important;margin:0!important;padding:.55rem .2rem;cursor:pointer;font-weight:400!important}
+.av-check input{width:auto;padding:0;accent-color:var(--accent);flex-shrink:0}
+.av-group{margin-bottom:1.1rem}
+.av-group-h{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-head);font-size:1rem;font-weight:700;padding:.4rem .1rem;margin-bottom:.5rem;border-bottom:1px solid var(--border);position:relative;z-index:1}
+.av-group-h span{font-size:.75rem;font-weight:500}
+a.av-file{text-decoration:none}
+.av-link-btn{background:none;border:none;color:var(--accent2);font-family:var(--font-body);font-size:.75rem;cursor:pointer;padding:.2rem 0}
+
 </style>
 </head>
 <body>
@@ -212,7 +236,7 @@ let _user=null;
 try{_user=JSON.parse(localStorage.getItem("its_user"));}catch(e){}
 let _tab="bacheca",_filtroAnno="tutte",_filtroTodo="tutti",_q="";
 let _aulaCorrente=null,_compCorrente=null,_consCache={};
-let _pend={post:[],compito:[],consegna:[]},_keep=[],_valutato=false;
+let _pend={post:[],compito:[],consegna:[]},_keep=[],_ed=null;
 
 const $=id=>document.getElementById(id);
 const SH=id=>$(id).classList.remove("hide");
@@ -225,6 +249,9 @@ function fmtDT(ms){if(!ms)return"";const d=new Date(Number(ms));return p2(d.getD
 function fmtD(ms){if(!ms)return"";const d=new Date(Number(ms));return p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear();}
 function toLocalInput(ms){if(!ms)return"";const d=new Date(Number(ms));return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+"T"+p2(d.getHours())+":"+p2(d.getMinutes());}
 function fmtSize(b){b=Number(b)||0;return b<1024?b+" B":b<1048576?Math.round(b/1024)+" KB":(b/1048576).toFixed(1)+" MB";}
+function fmtV(v){return String(v).replace(".",",");}
+function votoCls(v,punti){return votoClass(punti>0?Math.round(v*30/punti*10)/10:v);}
+function fmtMod(ms){if(!ms)return"";const d=new Date(Number(ms)),n=new Date();const g=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();const dd=Math.round((g(n)-g(d))/86400000);return dd===0?"oggi":dd===1?"ieri":fmtD(ms);}
 function iniziali(n){return String(n||"?").split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join("")||"?";}
 function nomeAula(n){return String(n||"").replace(/^UF\s*\d+\s*[-–:]?\s*/i,"")||n;}
 function numUF(n){const m=String(n||"").match(/^UF\s*(\d+)/i);return m?"UF"+m[1]:"";}
@@ -259,11 +286,13 @@ function chiudiModal(){HD("modal");$("modal-box").innerHTML="";}
 
 /* ───────── File ───────── */
 function chipFile(f,rimuovi){
-  return `<span class="av-file"><span>&#128206;</span><span class="n">${esc(f.nome||f.name)}</span>${rimuovi?`<span class="x" data-rm="${esc(rimuovi)}">&#10005;</span>`:""}</span>`;
+  return `<span class="av-file"><span>${f.url?"&#128279;":"&#128206;"}</span><span class="n">${esc(f.nome||f.name)}</span>${rimuovi?`<span class="x" data-rm="${esc(rimuovi)}">&#10005;</span>`:""}</span>`;
 }
 function allegatiHTML(list){
   if(!list||!list.length)return"";
-  return `<div class="av-files">`+list.map(f=>`<button class="av-file" data-key="${esc(f.key)}"><span>&#128206;</span><span class="n">${esc(f.nome)}</span><span class="text-muted">${fmtSize(f.size)}</span></button>`).join("")+`</div>`;
+  return `<div class="av-files">`+list.map(f=>f.url
+    ?`<a class="av-file" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer"><span>&#128279;</span><span class="n">${esc(f.nome)}</span></a>`
+    :`<button class="av-file" data-key="${esc(f.key)}"><span>&#128206;</span><span class="n">${esc(f.nome)}</span><span class="text-muted">${fmtSize(f.size)}</span></button>`).join("")+`</div>`;
 }
 async function apriFile(key){
   const w=window.open("","_blank");
@@ -278,13 +307,15 @@ document.addEventListener("click",function(ev){
   const rm=ev.target.closest("[data-rm]");
   if(rm){
     const [sc,i]=rm.getAttribute("data-rm").split(":");
-    if(sc==="keep")_keep.splice(+i,1);else _pend[sc].splice(+i,1);
-    ridisegnaPend(sc);
+    if(sc==="keep"){_keep.splice(+i,1);ridisegnaPend("consegna");}
+    else if(sc==="edkeep"){_ed.keep.splice(+i,1);ridisegnaPend("compito");}
+    else{_pend[sc].splice(+i,1);ridisegnaPend(sc);}
   }
 });
 function pendHTML(sc){
   const a=[];
   if(sc==="consegna")_keep.forEach((f,i)=>a.push(chipFile(f,"keep:"+i)));
+  if(sc==="compito"&&_ed)_ed.keep.forEach((f,i)=>a.push(chipFile(f,"edkeep:"+i)));
   _pend[sc].forEach((f,i)=>a.push(chipFile(f,sc+":"+i)));
   return a.length?`<div class="av-files" style="margin-top:.5rem">${a.join("")}</div>`:"";
 }
@@ -293,7 +324,7 @@ function scegliFile(sc,input){
   const files=Array.from(input.files||[]);
   files.forEach(f=>{
     if(f.size>MAX_MB*1048576){toast(f.name+": supera "+MAX_MB+" MB.","err");return;}
-    if(_pend[sc].length+(sc==="consegna"?_keep.length:0)>=10){toast("Massimo 10 file.","err");return;}
+    if(_pend[sc].length+(sc==="consegna"?_keep.length:sc==="compito"&&_ed?_ed.keep.length:0)>=10){toast("Massimo 10 file.","err");return;}
     _pend[sc].push(f);
   });
   input.value="";ridisegnaPend(sc);
@@ -329,7 +360,10 @@ function route(){
   $("bnav-aule").classList.toggle("active",k!=="todo");
   $("bnav-todo").classList.toggle("active",k==="todo");
   window.scrollTo(0,0);
-  if(k==="aula")vediAula(v);
+  document.querySelector("#view-app .main").classList.toggle("wide",k==="nuovo"||k==="modifica");
+  if(k==="nuovo")vediEditor("nuovo",v);
+  else if(k==="modifica")vediEditor("modifica",v);
+  else if(k==="aula")vediAula(v);
   else if(k==="compito")vediCompito(v);
   else if(k==="todo")vediTodo();
   else vediAule();
@@ -442,28 +476,37 @@ async function eliminaPost(id){
 /* ───────── Compiti ───────── */
 function statoBadge(c){
   if(isStudente()){
-    if(c.stato==="VALUTATA")return c.valutato&&c.voto!=null?`<span class="badge badge-green">Voto ${c.voto}/30</span>`:`<span class="badge badge-green">Restituito</span>`;
+    if(c.stato==="VALUTATA")return c.valutato&&c.voto!=null?`<span class="badge badge-green">Voto ${fmtV(c.voto)}/${c.punti}</span>`:`<span class="badge badge-green">Restituito</span>`;
     if(c.stato==="CONSEGNATA")return `<span class="badge badge-blue">Consegnato${c.inRitardo?" in ritardo":""}</span>`;
     if(c.stato==="SCADUTO")return `<span class="badge badge-red">Scaduto</span>`;
     return `<span class="badge badge-yellow">Da consegnare</span>`;
   }
   return `<span class="badge badge-gray">${c.consegnati||0}/${c.totale||0} consegnati</span>`+(c.daValutare>0?` <span class="badge badge-pink">${c.daValutare} da valutare</span>`:"");
 }
+function modoBadge(c){
+  if(c.modo==="LIBRETTO")return `<span class="badge badge-green">&#127891; Libretto</span>`;
+  if(c.modo==="AULA")return `<span class="badge badge-blue">&#127891; ${c.punti} punti</span>`;
+  return "";
+}
 function cardCompito(c,conAula){
   const ico=isStudente()?(c.stato==="VALUTATA"?"&#9989;":c.stato==="CONSEGNATA"?"&#128228;":c.stato==="SCADUTO"?"&#9888;&#65039;":"&#128221;"):"&#128221;";
+  const dest=c.nDest>0&&!isStudente()?`<span class="badge badge-gray">${c.nDest} student${c.nDest===1?"e":"i"}</span>`:"";
   return `<button class="card card-sm av-task fade-in" onclick="location.hash='#compito=${esc(c.id)}'">
     <div class="av-ico">${ico}</div>
     <div class="av-task-body"><div class="av-task-title">${esc(c.titolo)}</div>
-    <div class="av-meta">${conAula&&c.aulaNome?`<span>${esc(numUF(c.aulaNome)||nomeAula(c.aulaNome))}</span>`:""}<span>${c.scadenza?"Scade "+fmtDT(c.scadenza):"Nessuna scadenza"}</span>${c.valutato?`<span>&#127891; In Libretto</span>`:""}</div>
-    <div style="margin-top:.4rem;display:flex;gap:.35rem;flex-wrap:wrap">${statoBadge(c)}</div></div></button>`;
+    <div class="av-meta">${conAula&&c.aulaNome?`<span>${esc(numUF(c.aulaNome)||nomeAula(c.aulaNome))}</span>`:""}<span>${c.scadenza?"Scade "+fmtDT(c.scadenza):"Nessuna scadenza"}</span><span>Ultima modifica: ${fmtMod(c.dataMod)}</span></div>
+    <div style="margin-top:.4rem;display:flex;gap:.35rem;flex-wrap:wrap">${statoBadge(c)} ${modoBadge(c)} ${dest}</div></div></button>`;
+}
+function raggruppa(compiti){
+  const g={};compiti.forEach(c=>{const k=c.argomento||"";(g[k]=g[k]||[]).push(c);});
+  return Object.keys(g).sort((a,b)=>a===""?-1:b===""?1:a.localeCompare(b,"it")).map(k=>({nome:k,lista:g[k]}));
 }
 function htmlCompiti(r){
   let h="";
-  if(r.gestisce)h+=`<button class="btn btn-primary" style="width:100%;margin-bottom:1rem" onclick="modalCompito()">&#10133; Assegna compito</button>`;
+  if(r.gestisce)h+=`<button class="btn btn-primary" style="margin-bottom:1rem;border-radius:100px;padding:.65rem 1.4rem" onclick="location.hash='#nuovo=${esc(r.aula.id)}'">&#10133; Crea</button>`;
   if(!r.compiti.length)return h+`<div class="av-empty"><div class="big">&#128221;</div>Nessun compito assegnato.</div>`;
-  return h+r.compiti.map(c=>cardCompito(c,false)).join("");
+  return h+raggruppa(r.compiti).map(g=>`<div class="av-group"><div class="av-group-h"><span style="font-size:1rem;color:var(--text)">${esc(g.nome||"Nessun argomento")}</span><span class="text-muted">${g.lista.length}</span></div>${g.lista.map(c=>cardCompito(c,false)).join("")}</div>`).join("");
 }
-
 async function vediTodo(){
   caricamento();
   try{
@@ -483,55 +526,157 @@ async function vediTodo(){
   }catch(e){errore(e);}
 }
 
-/* Crea / modifica compito */
-function modalCompito(edit){
-  const c=edit?_compCorrente.compito:null;
-  _pend.compito=[];_valutato=c?!!c.valutato:false;
-  apriModal(`<h3 style="margin-bottom:1rem">${c?"Modifica compito":"Assegna compito"}</h3>
-    <div class="form-group"><label>Titolo</label><input type="text" id="c-titolo" maxlength="150" placeholder="Es. Schema del circuito" value="${c?esc(c.titolo):""}"></div>
-    <div class="form-group"><label>Istruzioni (facoltative)</label><textarea id="c-descr" rows="4" placeholder="Spiega cosa devono consegnare gli studenti…">${c?esc(c.descrizione):""}</textarea></div>
-    <div class="form-group"><label>Scadenza (facoltativa)</label><input type="datetime-local" id="c-scad" value="${c?toLocalInput(c.scadenza):""}"></div>
-    ${c?`<div class="alert" style="background:var(--surface2);border:1px solid var(--border);font-size:.8rem;margin-bottom:1rem">${c.valutato?"Questo compito è valutato: il voto confluisce nel Libretto digitale.":"Compito senza valutazione."} (non modificabile)</div>`:
-    `<div class="form-group"><label>Valutazione nel Libretto digitale</label>
-      <div class="av-switch"><button id="sw-no" class="on" onclick="setVal(false)">Nessun voto</button><button id="sw-si" onclick="setVal(true)">&#127891; Il voto confluisce nel Libretto</button></div>
-      <div class="av-hint" id="sw-hint">Il compito si consegna e si restituisce con un commento, senza voto.</div></div>
-    ${filePicker("compito")}`}
-    <div id="c-prog" class="av-prog"></div>
-    <div id="c-err" class="alert alert-danger hide" style="margin-bottom:.75rem"></div>
-    <button class="btn btn-primary" style="width:100%;margin-bottom:.5rem" id="btn-c" onclick="${c?`salvaCompito('${esc(c.id)}')`:"creaCompito()"}">${c?"Salva modifiche":"Assegna"}</button>
-    <button class="btn btn-outline" style="width:100%" onclick="chiudiModal()">Annulla</button>`);
-}
-function setVal(v){
-  _valutato=v;
-  $("sw-no").classList.toggle("on",!v);$("sw-si").classList.toggle("on",v);
-  $("sw-hint").textContent=v?"Dopo la correzione inserirai un voto in trentesimi: lo studente lo troverà in Voti, nel Libretto digitale.":"Il compito si consegna e si restituisce con un commento, senza voto.";
-}
-function leggiCompitoForm(){
-  const titolo=$("c-titolo").value.trim();
-  if(!titolo){$("c-err").textContent="Inserisci il titolo.";SH("c-err");return null;}
-  const s=$("c-scad").value;let scad=null;
-  if(s){scad=new Date(s).getTime();if(!isFinite(scad)){$("c-err").textContent="Scadenza non valida.";SH("c-err");return null;}}
-  return {titolo,descrizione:$("c-descr").value.trim(),scadenza:scad};
-}
-async function creaCompito(){
-  const d=leggiCompitoForm();if(!d)return;HD("c-err");
-  const b=$("btn-c");b.disabled=true;
-  try{
-    const allegati=await caricaFile(_aulaCorrente.aula.id,"compito",$("c-prog"));
-    $("c-prog").textContent="Pubblicazione…";
-    await api("avCreaCompito",Object.assign({aulaId:_aulaCorrente.aula.id,valutato:_valutato,allegati},d));
-    chiudiModal();_pend.compito=[];_tab="compiti";toast("Compito assegnato.","ok");vediAula(_aulaCorrente.aula.id);
-  }catch(e){b.disabled=false;$("c-prog").textContent="";$("c-err").textContent=e.message;SH("c-err");}
-}
-async function salvaCompito(id){
-  const d=leggiCompitoForm();if(!d)return;HD("c-err");
-  const b=$("btn-c");b.disabled=true;
-  try{await api("avModificaCompito",Object.assign({id},d));chiudiModal();toast("Salvato.","ok");route();}
-  catch(e){b.disabled=false;$("c-err").textContent=e.message;SH("c-err");}
-}
 async function eliminaCompito(id,aulaId){
   if(!confirm("Eliminare il compito? Le consegne non saranno più visibili. I voti già inseriti nel Libretto digitale restano."))return;
   try{await api("avEliminaCompito",{id});toast("Compito eliminato.","ok");_tab="compiti";location.hash="#aula="+aulaId;}catch(e){toast(e.message,"err");}
+}
+
+/* ───────── Editor compito (pagina intera, come Classroom) ───────── */
+async function vediEditor(mode,id){
+  caricamento();
+  try{
+    let aulaId=id,c=null,bloccata=false;
+    if(mode==="modifica"){
+      const r=await api("avGetCompito",{id});
+      if(!r.gestisce)throw new Error("Non puoi modificare questo compito.");
+      c=r.compito;aulaId=c.aulaId;bloccata=!!r.bloccaValutazione;
+    }
+    const ra=await api("avGetAula",{aulaId});
+    if(!ra.gestisce)throw new Error("Non puoi assegnare compiti in questa aula.");
+    _aulaCorrente=ra;_pend.compito=[];
+    _ed={mode,id:c?c.id:null,aulaId,bloccata,titolo:c?c.titolo:"",descr:c?c.descrizione:"",
+      scad:c?c.scadenza:null,modo:c?c.modo:"NESSUNA",punti:(c&&c.modo==="AULA")?c.punti:100,
+      argomento:c?c.argomento:"",dest:c?(c.destinatari||[]).slice():[],keep:c?(c.allegati||[]).slice():[],studenti:null};
+    disegnaEditor();
+  }catch(e){errore(e);}
+}
+function disegnaEditor(){
+  const e=_ed,a=_aulaCorrente.aula;
+  const args=Array.from(new Set((_aulaCorrente.compiti||[]).map(c=>c.argomento).filter(Boolean)));
+  $("app").innerHTML=`
+  <div class="ed-bar"><button class="btn btn-icon btn-outline" onclick="chiudiEditor()" title="Chiudi">&#10005;</button>
+    <div class="av-ico" style="width:36px;height:36px;font-size:1rem">&#128221;</div>
+    <h3 style="flex:1">${e.mode==="modifica"?"Modifica compito":"Compito"}</h3>
+    <button class="btn btn-primary" id="btn-ed" onclick="salvaEditor()">${e.mode==="modifica"?"Salva":"Assegna"}</button></div>
+  <div class="ed-grid">
+    <div>
+      <div class="card" style="margin-bottom:1rem">
+        <div class="form-group"><label>Titolo*</label><input type="text" id="ed-titolo" maxlength="150" value="${esc(e.titolo)}"></div>
+        <div class="form-group" style="margin:0"><label>Istruzioni (facoltativo)</label><textarea id="ed-descr" rows="7" placeholder="Spiega cosa devono consegnare gli studenti…">${esc(e.descr)}</textarea></div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-bottom:.6rem">Allega</div>
+        <div class="av-attach">
+          <button class="av-attach-btn" onclick="$('ed-file').click()"><span>&#11014;&#65039;</span>Carica</button>
+          <button class="av-attach-btn" onclick="modalLink()"><span>&#128279;</span>Link</button>
+        </div>
+        <input type="file" id="ed-file" multiple class="hide" onchange="scegliFile('compito',this)">
+        <div id="pend-compito">${pendHTML("compito")}</div>
+        <div class="av-hint">Per un file di Drive o un video di YouTube usa "Link". I file caricati possono pesare al massimo ${MAX_MB} MB.</div>
+      </div>
+    </div>
+    <div class="card ed-side">
+      <div class="form-group"><label>Per</label><div class="ed-static">${esc(a.nome)}</div></div>
+      <div class="form-group"><label>Assegna a</label><button class="btn btn-outline" style="width:100%" id="btn-dest" onclick="modalDest()"></button></div>
+      <div class="form-group"><label>Valutazione</label>
+        <div class="ed-modi">
+          <button id="m-NESSUNA" onclick="setModo('NESSUNA')">Senza valutazione<small>Si consegna e si restituisce con un commento</small></button>
+          <button id="m-AULA" onclick="setModo('AULA')">Valutato nell'Aula<small>Voto su punti, resta solo nell'Aula virtuale</small></button>
+          <button id="m-LIBRETTO" onclick="setModo('LIBRETTO')">&#127891; Valutato + Libretto digitale<small>Voto in trentesimi, finisce in Voti</small></button>
+        </div>
+        <div class="av-hint" id="ed-hint"></div></div>
+      <div class="form-group" id="ed-punti-wrap"><label>Punti</label><input type="number" id="ed-punti" min="1" max="1000" step="any" inputmode="decimal"></div>
+      <div class="form-group"><label>Consegna</label><input type="datetime-local" id="ed-scad" value="${toLocalInput(e.scad)}">
+        <button class="av-link-btn" type="button" onclick="$('ed-scad').value=''">Nessuna data di consegna</button></div>
+      <div class="form-group" style="margin:0"><label>Argomento</label><input type="text" id="ed-arg" list="ed-args" maxlength="60" placeholder="Nessun argomento" value="${esc(e.argomento)}">
+        <datalist id="ed-args">${args.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></div>
+    </div>
+  </div>
+  <div id="ed-prog" class="av-prog"></div>
+  <div id="ed-err" class="alert alert-danger hide" style="margin-top:.75rem"></div>`;
+  aggiornaDestBtn();aggiornaModoUI();
+}
+function aggiornaModoUI(){
+  const e=_ed;
+  ["NESSUNA","AULA","LIBRETTO"].forEach(m=>{const b=$("m-"+m);b.classList.toggle("on",e.modo===m);b.disabled=e.bloccata&&e.modo!==m;});
+  const pw=$("ed-punti-wrap"),pi=$("ed-punti");
+  pw.classList.toggle("hide",e.modo==="NESSUNA");
+  pi.value=e.modo==="LIBRETTO"?30:e.punti;
+  pi.disabled=e.modo==="LIBRETTO"||e.bloccata;
+  $("ed-hint").textContent=e.bloccata?"Ci sono già consegne valutate: tipo di valutazione e punti non sono più modificabili.":
+    e.modo==="LIBRETTO"?"Il voto (0-30) inserito in correzione comparirà nel Libretto digitale dello studente, in Voti.":
+    e.modo==="AULA"?"Il voto resta nell'Aula virtuale e non va nel Libretto digitale.":"";
+}
+function setModo(m){
+  if(_ed.bloccata)return;
+  if(_ed.modo==="AULA"){const v=parseFloat(String($("ed-punti").value).replace(",","."));if(isFinite(v)&&v>0)_ed.punti=v;}
+  _ed.modo=m;aggiornaModoUI();
+}
+function aggiornaDestBtn(){
+  const n=_ed.dest.length;
+  $("btn-dest").innerHTML=n?`&#128101; ${n} student${n===1?"e":"i"} selezionat${n===1?"o":"i"}`:`&#128101; Tutti gli studenti`;
+}
+async function modalDest(){
+  if(!_ed.studenti){
+    apriModal(`<div style="text-align:center;padding:2rem"><div class="spinner"></div></div>`);
+    try{_ed.studenti=(await api("avGetStudenti",{aulaId:_ed.aulaId})).studenti;}
+    catch(err){chiudiModal();return toast(err.message,"err");}
+  }
+  const sel=new Set(_ed.dest),tutti=!_ed.dest.length;
+  apriModal(`<h3 style="margin-bottom:.75rem">Assegna a</h3>
+    <label class="av-check"><input type="checkbox" id="dst-tutti" ${tutti?"checked":""} onchange="dstTutti(this.checked)"><span><b>Tutti gli studenti</b> (${_ed.studenti.length})</span></label>
+    <div class="divider" style="margin:.4rem 0"></div>
+    <div style="max-height:45vh;overflow:auto">${_ed.studenti.map(s=>`<label class="av-check"><input type="checkbox" class="dst-s" value="${esc(s.email)}" ${(tutti||sel.has(s.email))?"checked":""} onchange="dstUno()"><span>${esc(s.nome)}</span></label>`).join("")}</div>
+    <div id="dst-err" class="alert alert-danger hide" style="margin-top:.75rem"></div>
+    <button class="btn btn-primary" style="width:100%;margin:1rem 0 .5rem" onclick="confermaDest()">Fatto</button>
+    <button class="btn btn-outline" style="width:100%" onclick="chiudiModal()">Annulla</button>`);
+}
+function dstTutti(v){document.querySelectorAll(".dst-s").forEach(c=>c.checked=v);}
+function dstUno(){const cs=Array.from(document.querySelectorAll(".dst-s"));$("dst-tutti").checked=cs.every(c=>c.checked);}
+function confermaDest(){
+  const cs=Array.from(document.querySelectorAll(".dst-s")),on=cs.filter(c=>c.checked).map(c=>c.value);
+  if(!on.length){$("dst-err").textContent="Seleziona almeno uno studente.";SH("dst-err");return;}
+  _ed.dest=on.length===cs.length?[]:on;chiudiModal();aggiornaDestBtn();
+}
+function modalLink(){
+  apriModal(`<h3 style="margin-bottom:1rem">Aggiungi link</h3>
+    <div class="form-group"><label>Indirizzo (https://…)</label><input type="url" id="lk-url" placeholder="https://drive.google.com/…" autocapitalize="off"></div>
+    <div class="form-group"><label>Nome (facoltativo)</label><input type="text" id="lk-nome" maxlength="120" placeholder="Es. Video della lezione"></div>
+    <div id="lk-err" class="alert alert-danger hide" style="margin-bottom:.75rem"></div>
+    <button class="btn btn-primary" style="width:100%;margin-bottom:.5rem" onclick="aggiungiLink()">Aggiungi</button>
+    <button class="btn btn-outline" style="width:100%" onclick="chiudiModal()">Annulla</button>`);
+}
+function aggiungiLink(){
+  const u=$("lk-url").value.trim();
+  if(!/^https?:\/\/[^\s]{3,500}$/i.test(u)){$("lk-err").textContent="Inserisci un indirizzo che inizia con http:// o https://";SH("lk-err");return;}
+  if(_ed.keep.length+_pend.compito.length>=10){$("lk-err").textContent="Massimo 10 allegati.";SH("lk-err");return;}
+  let host=u;try{host=new URL(u).hostname;}catch(e){}
+  _ed.keep.push({url:u,nome:$("lk-nome").value.trim()||host,link:true});
+  chiudiModal();ridisegnaPend("compito");
+}
+function edErr(m){$("ed-err").textContent=m;SH("ed-err");return false;}
+function chiudiEditor(){
+  _tab="compiti";
+  location.hash=_ed&&_ed.mode==="modifica"?"#compito="+_ed.id:"#aula="+(_ed?_ed.aulaId:"");
+}
+async function salvaEditor(){
+  const e=_ed;HD("ed-err");
+  const titolo=$("ed-titolo").value.trim();
+  if(!titolo)return edErr("Inserisci il titolo del compito.");
+  let scad=null;const sv=$("ed-scad").value;
+  if(sv){scad=new Date(sv).getTime();if(!isFinite(scad))return edErr("Scadenza non valida.");}
+  let punti=e.punti;
+  if(e.modo==="AULA"){punti=parseFloat(String($("ed-punti").value).replace(",","."));if(!isFinite(punti)||punti<=0||punti>1000)return edErr("Inserisci i punti (da 1 a 1000).");}
+  const b=$("btn-ed");b.disabled=true;
+  try{
+    const nuovi=await caricaFile(e.aulaId,"compito",$("ed-prog"));
+    $("ed-prog").textContent="Salvataggio…";
+    const payload={titolo,descrizione:$("ed-descr").value.trim(),scadenza:scad,modo:e.modo,punti,argomento:$("ed-arg").value.trim(),destinatari:e.dest,allegati:e.keep.concat(nuovi)};
+    if(e.mode==="modifica"){payload.id=e.id;await api("avModificaCompito",payload);}
+    else{payload.aulaId=e.aulaId;await api("avCreaCompito",payload);}
+    _pend.compito=[];toast(e.mode==="modifica"?"Modifiche salvate.":"Compito assegnato.","ok");
+    _tab="compiti";location.hash=e.mode==="modifica"?"#compito="+e.id:"#aula="+e.aulaId;
+  }catch(err){b.disabled=false;$("ed-prog").textContent="";edErr(err.message);}
 }
 
 /* ───────── Dettaglio compito ───────── */
@@ -547,16 +692,18 @@ async function vediCompito(id){
 }
 function disegnaCompito(){
   const r=_compCorrente,c=r.compito;
+  const modoB=c.modo==="LIBRETTO"?`<span class="badge badge-green">&#127891; Il voto va nel Libretto digitale (/30)</span>`:c.modo==="AULA"?`<span class="badge badge-blue">&#127891; ${c.punti} punti · solo Aula</span>`:`<span class="badge badge-gray">Senza voto</span>`;
   let h=`<button class="av-back" onclick="_tab='compiti';location.hash='#aula=${esc(c.aulaId)}'">&#8592; ${esc(nomeAula(c.aulaNome))}</button>
   <div class="av-hero"><h2>${esc(c.titolo)}</h2>
-    <p>${esc(c.autore)} · ${fmtD(c.data)}</p>
+    <p>${esc(c.autore)} · ${fmtD(c.data)}${c.dataMod&&c.dataMod>c.data+60000?" · modificato "+fmtMod(c.dataMod):""}${c.argomento?" · "+esc(c.argomento):""}</p>
     <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem">
       <span class="badge ${c.scadenza&&Date.now()>c.scadenza?"badge-red":"badge-yellow"}">${c.scadenza?"Scade "+fmtDT(c.scadenza):"Nessuna scadenza"}</span>
-      ${c.valutato?`<span class="badge badge-green">&#127891; Il voto va nel Libretto digitale</span>`:`<span class="badge badge-gray">Senza voto</span>`}
+      ${modoB}
+      ${r.gestisce?`<span class="badge badge-gray">&#128101; ${c.nDest?c.nDest+" student"+(c.nDest===1?"e":"i"):"Tutti gli studenti"}</span>`:""}
     </div></div>`;
   if(c.descrizione||(c.allegati&&c.allegati.length))h+=`<div class="card" style="margin-bottom:1rem">${c.descrizione?`<div class="av-text">${esc(c.descrizione)}</div>`:""}${allegatiHTML(c.allegati)}</div>`;
   if(isStudente())h+=htmlConsegnaStudente(r);else h+=htmlConsegneDocente(r);
-  if(r.gestisce)h+=`<div style="display:flex;gap:.5rem;margin-top:1rem"><button class="btn btn-outline" style="flex:1" onclick="modalCompito(true)">&#9998; Modifica</button><button class="btn btn-outline" style="flex:1;color:var(--danger)" onclick="eliminaCompito('${esc(c.id)}','${esc(c.aulaId)}')">&#128465; Elimina</button></div>`;
+  if(r.gestisce)h+=`<div style="display:flex;gap:.5rem;margin-top:1rem"><button class="btn btn-outline" style="flex:1" onclick="location.hash='#modifica=${esc(c.id)}'">&#9998; Modifica</button><button class="btn btn-outline" style="flex:1;color:var(--danger)" onclick="eliminaCompito('${esc(c.id)}','${esc(c.aulaId)}')">&#128465; Elimina</button></div>`;
   $("app").innerHTML=h;
 }
 function htmlConsegnaStudente(r){
@@ -564,7 +711,7 @@ function htmlConsegnaStudente(r){
   let h=`<div class="card"><div class="section-title">La tua consegna</div>`;
   if(m&&m.stato==="VALUTATA"){
     h+=`<div style="text-align:center;padding:.5rem 0 1rem">`+
-      (c.valutato&&m.voto!=null?`<div class="av-voto-big ${votoClass(m.voto)}">${m.voto}<span style="font-size:1rem;color:var(--muted)">/30</span></div><div class="text-muted" style="font-size:.78rem;margin-top:.35rem">Lo trovi anche in <a class="av-link" href="index.html">Libretto digitale &rarr; Voti</a></div>`:`<span class="badge badge-green">Compito restituito</span>`)+`</div>`;
+      (c.valutato&&m.voto!=null?`<div class="av-voto-big ${votoCls(m.voto,c.punti)}">${fmtV(m.voto)}<span style="font-size:1rem;color:var(--muted)">/${c.punti}</span></div>${c.libretto?`<div class="text-muted" style="font-size:.78rem;margin-top:.35rem">Lo trovi anche in <a class="av-link" href="index.html">Libretto digitale &rarr; Voti</a></div>`:""}`:`<span class="badge badge-green">Compito restituito</span>`)+`</div>`;
     if(m.feedback)h+=`<div class="divider"></div><div class="text-muted" style="font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem">Commento del docente</div><div class="av-text">${esc(m.feedback)}</div>`;
     if(m.testo||m.allegati.length)h+=`<div class="divider"></div><div class="text-muted" style="font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem">Quanto hai consegnato${m.inRitardo?" (in ritardo)":""}</div>${m.testo?`<div class="av-text">${esc(m.testo)}</div>`:""}${allegatiHTML(m.allegati)}`;
     return h+`</div>`;
@@ -590,7 +737,8 @@ async function inviaConsegna(){
   }catch(e){b.disabled=false;$("cons-prog").textContent="";toast(e.message,"err");}
 }
 function badgeStato(s){
-  if(s.stato==="VALUTATA")return _compCorrente.compito.valutato&&s.voto!=null?`<span class="badge badge-green">${s.voto}/30</span>`:`<span class="badge badge-green">Restituito</span>`;
+  const c=_compCorrente.compito;
+  if(s.stato==="VALUTATA")return c.valutato&&s.voto!=null?`<span class="badge badge-green">${fmtV(s.voto)}/${c.punti}</span>`:`<span class="badge badge-green">Restituito</span>`;
   if(s.stato==="CONSEGNATA")return `<span class="badge badge-pink">Da valutare</span>`;
   return `<span class="badge badge-gray">Non consegnato</span>`;
 }
@@ -617,11 +765,11 @@ function modalValuta(email){
     h+=`<div class="card" style="background:var(--surface2);margin-bottom:1rem"><div class="text-muted" style="font-size:.72rem;margin-bottom:.4rem">Consegna del ${fmtDT(s.data)}${s.inRitardo?" · in ritardo":""}</div>${s.testo?`<div class="av-text">${esc(s.testo)}</div>`:""}${allegatiHTML(s.allegati)}</div>`;
   }else h+=`<div class="alert" style="background:var(--surface2);border:1px solid var(--border);font-size:.82rem;margin-bottom:1rem">Lo studente non ha consegnato nulla${g?" (puoi comunque assegnare una valutazione)":""}.</div>`;
   if(g){
-    if(c.valutato)h+=`<div class="form-group"><label>Voto (0-30)</label><input type="text" inputmode="decimal" id="v-voto" placeholder="Es. 27" value="${s.voto!=null?esc(s.voto):""}"><div class="av-hint">Il voto viene scritto nel Libretto digitale dello studente (Voti).</div></div>`;
+    if(c.valutato)h+=`<div class="form-group"><label>Voto (0-${c.punti})</label><input type="text" inputmode="decimal" id="v-voto" placeholder="Es. ${c.punti===30?27:Math.round(c.punti*0.85)}" value="${s.voto!=null?esc(fmtV(s.voto)):""}"><div class="av-hint">${c.libretto?"Il voto viene scritto nel Libretto digitale dello studente (Voti).":"Il voto resta nell'Aula virtuale (non va nel Libretto)."}</div></div>`;
     h+=`<div class="form-group"><label>Commento (facoltativo)</label><textarea id="v-fb" rows="3" placeholder="Feedback per lo studente…">${esc(s.feedback)}</textarea></div>
       <div id="v-err" class="alert alert-danger hide" style="margin-bottom:.75rem"></div>
       <button class="btn btn-primary" style="width:100%;margin-bottom:.5rem" id="btn-v" onclick="salvaValutazione('${esc(email)}')">${c.valutato?"Salva voto":"Restituisci"}</button>
-      ${s.stato==="VALUTATA"?`<button class="btn btn-outline" style="width:100%;margin-bottom:.5rem" onclick="riapri('${esc(email)}')">Riapri consegna${c.valutato?" (toglie il voto dal Libretto)":""}</button>`:""}`;
+      ${s.stato==="VALUTATA"?`<button class="btn btn-outline" style="width:100%;margin-bottom:.5rem" onclick="riapri('${esc(email)}')">Riapri consegna${c.libretto?" (toglie il voto dal Libretto)":""}</button>`:""}`;
   }else if(s.stato==="VALUTATA"){
     h+=`<div style="text-align:center;margin-bottom:1rem">${badgeStato(s)}</div>${s.feedback?`<div class="av-text">${esc(s.feedback)}</div>`:""}`;
   }
@@ -634,16 +782,16 @@ async function salvaValutazione(email){
   if(c.valutato){
     const v=$("v-voto").value.trim().replace(",",".");
     const n=parseFloat(v);
-    if(v===""||isNaN(n)||n<0||n>30){$("v-err").textContent="Inserisci un voto tra 0 e 30.";SH("v-err");return;}
+    if(v===""||isNaN(n)||n<0||n>c.punti){$("v-err").textContent="Inserisci un voto tra 0 e "+c.punti+".";SH("v-err");return;}
     p.voto=n;
   }
   const b=$("btn-v");b.disabled=true;
-  try{await api("avValuta",p);chiudiModal();toast(c.valutato?"Voto salvato nel Libretto.":"Compito restituito.","ok");vediCompito(c.id);}
+  try{await api("avValuta",p);chiudiModal();toast(c.libretto?"Voto salvato nel Libretto.":c.valutato?"Voto salvato.":"Compito restituito.","ok");vediCompito(c.id);}
   catch(e){b.disabled=false;$("v-err").textContent=e.message;SH("v-err");}
 }
 async function riapri(email){
   const c=_compCorrente.compito;
-  if(!confirm("Riaprire la consegna? "+(c.valutato?"Il voto verrà rimosso dal Libretto digitale.":"")))return;
+  if(!confirm("Riaprire la consegna? "+(c.libretto?"Il voto verrà rimosso dal Libretto digitale.":"")))return;
   try{await api("avValuta",{compitoId:c.id,emailStudente:email,rimuovi:true});chiudiModal();toast("Consegna riaperta.","ok");vediCompito(c.id);}
   catch(e){toast(e.message,"err");}
 }
