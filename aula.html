@@ -520,7 +520,9 @@ async function vediTodo(){
     if(st&&_filtroTodo==="fare")f.sort((a,b)=>(a.scadenza||9e15)-(b.scadenza||9e15));
     const n=lista.filter(c=>st?(c.stato==="DA_CONSEGNARE"||c.stato==="SCADUTO"):c.daValutare>0).length;
     $("todo-label").innerHTML="Compiti"+(n>0?` <span class="badge badge-red" style="padding:.05rem .35rem;font-size:.6rem">${n}</span>`:"");
+    const creaBtn=(_user.ruolo==="DOCENTE"||_user.ruolo==="COORDINATORE")?`<button class="btn btn-primary" style="margin-bottom:1rem;border-radius:100px;padding:.65rem 1.4rem" onclick="creaDaTodo()">&#10133; Crea</button>`:"";
     $("app").innerHTML=`<div class="page-header"><h2>Compiti</h2><p>${st?"Tutti i compiti delle tue aule":"I compiti delle tue aule"}</p></div>
+      ${creaBtn}
       <div class="tab-row" style="margin-bottom:1rem">${filtri.map(x=>`<button class="tab-btn${_filtroTodo===x[0]?" active":""}" onclick="_filtroTodo='${x[0]}';vediTodo()">${x[1]}</button>`).join("")}</div>`+
       (f.length?f.map(c=>cardCompito(c,true)).join(""):`<div class="av-empty"><div class="big">&#127881;</div>Niente da mostrare qui.</div>`);
   }catch(e){errore(e);}
@@ -531,6 +533,15 @@ async function eliminaCompito(id,aulaId){
   try{await api("avEliminaCompito",{id});toast("Compito eliminato.","ok");_tab="compiti";location.hash="#aula="+aulaId;}catch(e){toast(e.message,"err");}
 }
 
+async function creaDaTodo(){
+  try{
+    const r=await api("avGetAule",{});
+    const ok=(r.aule||[]).filter(a=>a.gestisce);
+    if(!ok.length)return toast("Non hai aule in cui assegnare compiti.","err");
+    if(ok.length===1){location.hash="#nuovo="+ok[0].id;return;}
+    apriModal(`<h3 style="margin-bottom:1rem">In quale aula?</h3><div style="max-height:55vh;overflow:auto">`+ok.map(a=>`<button class="card card-sm av-task" onclick="chiudiModal();location.hash='#nuovo=${esc(a.id)}'"><div class="av-ico${a.annualita==="2"?" y2":""}">&#127979;</div><div class="av-task-body"><div class="av-task-title">${esc(a.nome)}</div><div class="av-meta"><span>${a.annualita}° anno</span></div></div></button>`).join("")+`</div><button class="btn btn-outline" style="width:100%;margin-top:.75rem" onclick="chiudiModal()">Annulla</button>`);
+  }catch(e){toast(e.message,"err");}
+}
 /* ───────── Editor compito (pagina intera, come Classroom) ───────── */
 async function vediEditor(mode,id){
   caricamento();
