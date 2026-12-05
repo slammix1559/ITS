@@ -187,6 +187,14 @@ input[type=datetime-local]{color-scheme:dark}
 .av-group-h{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-head);font-size:1rem;font-weight:700;padding:.4rem .1rem;margin-bottom:.5rem;border-bottom:1px solid var(--border);position:relative;z-index:1}
 .av-group-h span{font-size:.75rem;font-weight:500}
 a.av-file{text-decoration:none}
+.dz{display:flex;align-items:center;gap:.9rem;border:2px dashed rgba(255,255,255,.18);border-radius:14px;padding:1rem 1.1rem;cursor:pointer;color:var(--muted);font-size:.85rem;transition:all .15s;background:rgba(255,255,255,.02)}
+.dz:hover{border-color:var(--accent);color:var(--text)}
+.dz .dz-ico{font-size:1.6rem;line-height:1}
+.dz b{color:var(--text);font-weight:600}
+.dz-desk{display:none}
+@media(hover:hover) and (pointer:fine){.dz-desk{display:inline}.dz-touch{display:none}}
+.dz-over{border-color:var(--accent)!important;background:rgba(59,130,246,.14)!important;box-shadow:0 0 0 3px rgba(59,130,246,.25)}
+
 .av-link-btn{background:none;border:none;color:var(--accent2);font-family:var(--font-body);font-size:.75rem;cursor:pointer;padding:.2rem 0}
 
 </style>
@@ -322,13 +330,35 @@ function pendHTML(sc){
 function ridisegnaPend(sc){const el=$("pend-"+sc);if(el)el.innerHTML=pendHTML(sc);}
 function scegliFile(sc,input){
   const files=Array.from(input.files||[]);
+  input.value="";
+  aggiungiFile(sc,files);
+}
+function aggiungiFile(sc,files){
+  if(!_pend[sc])return;
   files.forEach(f=>{
+    if(!f.size){toast(f.name+": file vuoto o cartella (trascina solo file).","err");return;}
     if(f.size>MAX_MB*1048576){toast(f.name+": supera "+MAX_MB+" MB.","err");return;}
     if(_pend[sc].length+(sc==="consegna"?_keep.length:sc==="compito"&&_ed?_ed.keep.length:0)>=10){toast("Massimo 10 file.","err");return;}
     _pend[sc].push(f);
   });
-  input.value="";ridisegnaPend(sc);
+  ridisegnaPend(sc);
 }
+/* trascinamento file (drag & drop) su ogni zona [data-dz] */
+(function(){
+  const hasFiles=ev=>ev.dataTransfer&&Array.from(ev.dataTransfer.types||[]).indexOf("Files")>=0;
+  const zona=ev=>ev.target&&ev.target.closest?ev.target.closest("[data-dz]"):null;
+  const pulisci=ex=>document.querySelectorAll(".dz-over").forEach(x=>{if(x!==ex)x.classList.remove("dz-over");});
+  ["dragenter","dragover"].forEach(t=>document.addEventListener(t,ev=>{
+    if(!hasFiles(ev))return;ev.preventDefault();
+    const z=zona(ev);pulisci(z);
+    if(z){z.classList.add("dz-over");ev.dataTransfer.dropEffect="copy";}else ev.dataTransfer.dropEffect="none";
+  }));
+  document.addEventListener("dragleave",ev=>{if(!ev.relatedTarget)pulisci(null);});
+  document.addEventListener("drop",ev=>{
+    if(!hasFiles(ev))return;ev.preventDefault();pulisci(null);
+    const z=zona(ev);if(z)aggiungiFile(z.getAttribute("data-dz"),Array.from(ev.dataTransfer.files));
+  });
+})();
 function leggiBase64(file){
   return new Promise((res,rej)=>{
     const fr=new FileReader();
@@ -348,9 +378,12 @@ async function caricaFile(aulaId,sc,progEl){
   return out;
 }
 function filePicker(sc){
-  return `<div class="form-group"><label>Allegati (max ${MAX_MB} MB ciascuno)</label><input type="file" multiple onchange="scegliFile('${sc}',this)"><div id="pend-${sc}">${pendHTML(sc)}</div></div>`;
+  return `<div class="form-group"><label>Allegati (max ${MAX_MB} MB ciascuno)</label>
+    <div class="dz" data-dz="${sc}" onclick="$('dz-in-${sc}').click()"><div class="dz-ico">&#11014;&#65039;</div>
+      <div><b><span class="dz-desk">Trascina qui i file</span><span class="dz-touch">Aggiungi file</span></b><br><span class="dz-desk">oppure clicca per sceglierli</span><span class="dz-touch">tocca per sceglierli dal telefono</span></div></div>
+    <input type="file" multiple class="hide" id="dz-in-${sc}" onchange="scegliFile('${sc}',this)">
+    <div id="pend-${sc}">${pendHTML(sc)}</div></div>`;
 }
-
 /* ───────── Router ───────── */
 function route(){
   if(!_token||!_user){sessioneScaduta();return;}
@@ -575,7 +608,7 @@ function disegnaEditor(){
         <div class="form-group"><label>Titolo*</label><input type="text" id="ed-titolo" maxlength="150" value="${esc(e.titolo)}"></div>
         <div class="form-group" style="margin:0"><label>Istruzioni (facoltativo)</label><textarea id="ed-descr" rows="7" placeholder="Spiega cosa devono consegnare gli studenti…">${esc(e.descr)}</textarea></div>
       </div>
-      <div class="card">
+      <div class="card dz-card" data-dz="compito">
         <div class="section-title" style="margin-bottom:.6rem">Allega</div>
         <div class="av-attach">
           <button class="av-attach-btn" onclick="$('ed-file').click()"><span>&#11014;&#65039;</span>Carica</button>
@@ -583,7 +616,7 @@ function disegnaEditor(){
         </div>
         <input type="file" id="ed-file" multiple class="hide" onchange="scegliFile('compito',this)">
         <div id="pend-compito">${pendHTML("compito")}</div>
-        <div class="av-hint">Per un file di Drive o un video di YouTube usa "Link". I file caricati possono pesare al massimo ${MAX_MB} MB.</div>
+        <div class="av-hint"><span class="dz-desk">Puoi anche trascinare qui i file. </span>Per un file di Drive o un video di YouTube usa "Link". I file caricati possono pesare al massimo ${MAX_MB} MB.</div>
       </div>
     </div>
     <div class="card ed-side">
