@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a1628">
+<title>Segreteria - ITS Meccanica e Meccatronica Lombardia</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="logoITS.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap">
+<style>
+:root{--bg:#070e1c;--surface:#0d1a2e;--surface2:#122040;--border:rgba(255,255,255,.08);--accent:#3b82f6;--accent2:#60a5fa;--gold:#f59e0b;--success:#10b981;--danger:#ef4444;--warning:#f59e0b;--text:#e2e8f0;--muted:#64748b;--card-radius:16px;--font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.6;padding-top:env(safe-area-inset-top);overflow-x:hidden}
+body::before{content:'';position:fixed;top:-200px;right:-200px;width:600px;height:600px;background:radial-gradient(circle,rgba(59,130,246,.12) 0%,transparent 70%);pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;bottom:-150px;left:-150px;width:400px;height:400px;background:radial-gradient(circle,rgba(245,158,11,.06) 0%,transparent 70%);pointer-events:none;z-index:0}
+.hide{display:none!important}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius);padding:1.25rem;position:relative;z-index:1}
+.card-sm{padding:.875rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:10px;cursor:pointer;font-family:var(--font-body);font-size:.875rem;font-weight:500;padding:.55rem 1.1rem;transition:all .18s ease;text-decoration:none;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:#2563eb;transform:translateY(-1px)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}.btn-outline:hover{background:var(--surface2);border-color:var(--accent)}
+.btn-danger{background:var(--danger);color:#fff}.btn-success{background:var(--success);color:#fff}
+.btn-sm{font-size:.78rem;padding:.4rem .8rem;border-radius:8px}
+.btn-icon{width:36px;height:36px;padding:0;border-radius:8px}
+.badge{display:inline-flex;align-items:center;font-size:.72rem;font-weight:600;padding:.25rem .6rem;border-radius:6px}
+.badge-blue{background:rgba(59,130,246,.18);color:var(--accent2)}.badge-green{background:rgba(16,185,129,.18);color:#34d399}
+.badge-yellow{background:rgba(245,158,11,.18);color:#fbbf24}.badge-red{background:rgba(239,68,68,.18);color:#f87171}
+.badge-gray{background:rgba(100,116,139,.18);color:var(--muted)}.badge-pink{background:rgba(236,72,153,.18);color:#f472b6}
+input,select,textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--font-body);font-size:.9rem;padding:.65rem .9rem;outline:none;transition:border-color .18s}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+select option{background:var(--surface2)}
+label{display:block;font-size:.8rem;font-weight:500;color:var(--muted);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.05em}
+.form-group{margin-bottom:1rem}
+.alert{border-radius:10px;padding:.75rem 1rem;font-size:.875rem}
+.alert-danger{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#f87171}
+.alert-success{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);color:#34d399}
+.spinner{display:inline-block;width:20px;height:20px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.divider{height:1px;background:var(--border);margin:1rem 0}
+.text-muted{color:var(--muted)}.text-accent{color:var(--accent)}.text-success{color:var(--success)}.text-danger{color:var(--danger)}.text-warning{color:var(--warning)}
+h1,h2,h3,h4,h5{font-family:var(--font-head);font-weight:700}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius);padding:1.1rem 1.25rem}
+.stat-val{font-family:var(--font-head);font-size:1.8rem;font-weight:800;line-height:1}
+.stat-lbl{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:.35rem}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem}
+.list-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem;transition:border-color .18s}
+.list-item:hover{border-color:rgba(59,130,246,.3)}
+.progress-bar-wrap{background:rgba(255,255,255,.08);border-radius:100px;height:8px;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s ease}
+.tab-row{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.tab-row::-webkit-scrollbar{display:none}
+.tab-btn{background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--muted);cursor:pointer;font-family:var(--font-body);font-size:.8rem;font-weight:500;padding:.45rem .9rem;white-space:nowrap;transition:all .18s}
+.tab-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:20px 20px 0 0;max-height:90vh;overflow-y:auto;padding:1.5rem;width:100%;max-width:540px;animation:slideUp .25s ease}
+@media(min-width:600px){.modal-overlay{align-items:center}.modal-box{border-radius:20px;max-height:85vh}}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.chip-group{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:.8rem;padding:.35rem .75rem;transition:all .15s;color:var(--muted);background:transparent}
+.chip.selected{background:var(--accent);border-color:var(--accent);color:#fff}
+.navbar{align-items:center;background:rgba(7,14,28,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;padding:.75rem 1rem;position:sticky;top:0;z-index:100}
+.navbar-brand{display:flex;align-items:center;gap:.6rem;font-family:var(--font-head);font-weight:800;font-size:1rem;color:var(--text)}
+.navbar-actions{display:flex;gap:.5rem;align-items:center}
+.notif-dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;background:var(--danger);border-radius:50%;border:2px solid var(--bg)}
+.role-COORDINATORE{background:rgba(245,158,11,.2);color:#fbbf24}.role-TUTOR{background:rgba(16,185,129,.2);color:#34d399}
+.role-DOCENTE{background:rgba(139,92,246,.2);color:#a78bfa}.role-STUDENTE{background:rgba(59,130,246,.2);color:var(--accent2)}
+.role-ORIENTATRICE{background:rgba(236,72,153,.2);color:#f472b6}
+.role-ORIENTATORE{background:rgba(236,72,153,.2);color:#f472b6}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;position:relative;z-index:1}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;max-width:420px;padding:2rem 2rem 2.5rem;width:100%}
+.login-logo{text-align:center;margin-bottom:1.5rem}
+.main{max-width:720px;margin:0 auto;padding:1.25rem 1rem 6rem}
+.page-header{margin-bottom:1.25rem}
+.page-header h2{font-size:1.3rem;margin-bottom:.2rem}
+.page-header p{color:var(--muted);font-size:.85rem}
+.section-title{font-family:var(--font-head);font-size:.9rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.75rem}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(7,14,28,.97);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:.5rem .25rem calc(.5rem + env(safe-area-inset-bottom));z-index:100}
+.bnav-item{align-items:center;background:none;border:none;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;font-family:var(--font-body);font-size:.58rem;font-weight:500;gap:3px;padding:.35rem .2rem;border-radius:8px;transition:all .18s;position:relative}
+.bnav-item.active{color:var(--accent)}
+.bnav-item .bicon{font-size:1.15rem;line-height:1}
+.bnav-dot{position:absolute;top:0;right:2px;width:8px;height:8px;background:var(--danger);border-radius:50%;border:2px solid var(--bg)}
+.schedule-day{margin-bottom:1.25rem}
+.day-label{font-family:var(--font-head);font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
+.day-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.lesson-card{background:var(--surface2);border-left:3px solid var(--accent);border-radius:10px;padding:.75rem 1rem;margin-bottom:.5rem}
+.lesson-card.today{border-left-color:var(--gold)}
+.lesson-time{font-size:.75rem;color:var(--muted);margin-bottom:.2rem}
+.lesson-uf{font-weight:600;font-size:.9rem;margin-bottom:.15rem}
+.lesson-meta{font-size:.75rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.5rem}
+.voto-30{color:#10b981}.voto-high{color:#60a5fa}.voto-mid{color:#f59e0b}.voto-low{color:#ef4444}
+.materia-block{margin-bottom:1rem}
+.materia-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.materia-name{font-weight:600;font-size:.9rem}
+.media-chip{font-family:var(--font-head);font-size:1rem;font-weight:800}
+.voti-list{display:flex;flex-wrap:wrap;gap:.5rem}
+.voto-pill{align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:8px;display:flex;flex-direction:column;font-family:var(--font-head);gap:1px;padding:.5rem .75rem;min-width:60px;text-align:center}
+.voto-pill .v-num{font-size:1.15rem;font-weight:800}
+.voto-pill .v-date{font-size:.62rem;color:var(--muted)}
+.comm-card{border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:1rem;margin-bottom:.6rem;cursor:pointer;transition:all .18s;position:relative}
+.comm-card:hover{border-color:rgba(59,130,246,.3)}.comm-card.unread{border-left:3px solid var(--accent)}.comm-card.unread::after{content:'';position:absolute;top:10px;right:10px;width:9px;height:9px;background:var(--danger);border-radius:50%;border:2px solid var(--surface)}
+.comm-title{font-weight:600;font-size:.95rem;margin-bottom:.25rem}
+.comm-meta{font-size:.75rem;color:var(--muted);display:flex;gap:.75rem;flex-wrap:wrap}
+.comm-preview{font-size:.82rem;color:var(--muted);margin-top:.35rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.evento-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:.6rem;display:flex;gap:.85rem;align-items:flex-start}
+.evento-data{flex-shrink:0;width:52px;text-align:center;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.4rem .2rem}
+.evento-data .ed-num{font-family:var(--font-head);font-size:1.3rem;font-weight:800;line-height:1.1}
+.evento-data .ed-gg{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.fig-chip{display:inline-flex;align-items:center;gap:4px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:.18rem .45rem;font-size:.72rem;margin:2px 2px 0 0}
+.contatto-row{display:flex;align-items:center;gap:.6rem;padding:.55rem .3rem;border-bottom:1px solid var(--border)}
+.contatto-row:last-child{border-bottom:none}
+.tabellone-row:hover td{background:rgba(59,130,246,.06)!important}
+@media(max-width:420px){.grid-2{grid-template-columns:1fr}.grid-3{grid-template-columns:1fr 1fr}.stat-val{font-size:1.5rem}.navbar-brand span{display:none}.main{padding:1rem .875rem 5.5rem}}
+.fade-in{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Aula virtuale ── */
+.av-link{color:var(--accent2);text-decoration:none}
+.av-aula-card{display:block;width:100%;text-align:left;cursor:pointer;color:var(--text);font-family:var(--font-body);margin-bottom:.6rem}
+.av-aula-card:hover{border-color:rgba(59,130,246,.45)}
+.av-aula-top{display:flex;gap:.75rem;align-items:flex-start}
+.av-ico{flex-shrink:0;width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#1d4ed8);display:flex;align-items:center;justify-content:center;font-size:1.25rem}
+.av-ico.y2{background:linear-gradient(135deg,var(--gold),#b45309)}
+.av-aula-name{font-weight:600;font-size:.95rem;line-height:1.3}
+.av-meta{font-size:.75rem;color:var(--muted);display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.3rem}
+.av-hero{background:linear-gradient(135deg,rgba(59,130,246,.22),rgba(13,26,46,.9));border:1px solid rgba(59,130,246,.3);border-radius:var(--card-radius);padding:1.1rem 1.25rem;margin-bottom:1rem;position:relative;z-index:1}
+.av-hero h2{font-size:1.15rem;line-height:1.3}
+.av-hero p{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+.av-back{background:none;border:none;color:var(--accent2);font-family:var(--font-body);font-size:.85rem;cursor:pointer;padding:.2rem 0;margin-bottom:.6rem;position:relative;z-index:1}
+.av-post{margin-bottom:.7rem}
+.av-post-head{display:flex;align-items:center;gap:.6rem;margin-bottom:.55rem}
+.av-avatar{width:34px;height:34px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:700;font-size:.8rem;flex-shrink:0}
+.av-text{white-space:pre-wrap;word-wrap:break-word;font-size:.9rem}
+.av-files{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}
+.av-file{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.4rem .65rem;font-size:.78rem;color:var(--text);cursor:pointer;font-family:var(--font-body);max-width:100%}
+.av-file:hover{border-color:var(--accent)}
+.av-file span.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px}
+.av-file .x{color:var(--danger);margin-left:2px;font-weight:700}
+.av-task{display:flex;gap:.75rem;align-items:center;cursor:pointer;margin-bottom:.55rem;width:100%;text-align:left;font-family:var(--font-body);color:var(--text)}
+.av-task:hover{border-color:rgba(59,130,246,.45)}
+.av-task .av-ico{width:38px;height:38px;font-size:1.05rem;background:var(--surface2);border:1px solid var(--border)}
+.av-task-body{flex:1;min-width:0}
+.av-task-title{font-weight:600;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av-switch{display:flex;gap:.5rem}
+.av-switch button{flex:1;border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:10px;padding:.6rem .5rem;font-family:var(--font-body);font-size:.82rem;cursor:pointer;transition:all .15s}
+.av-switch button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.av-hint{font-size:.75rem;color:var(--muted);margin-top:.4rem}
+.av-student{display:flex;align-items:center;gap:.7rem;padding:.65rem .2rem;border-bottom:1px solid var(--border);cursor:pointer;width:100%;background:none;border-left:none;border-right:none;border-top:none;text-align:left;font-family:var(--font-body);color:var(--text)}
+.av-student:last-child{border-bottom:none}
+.av-student:hover{background:rgba(59,130,246,.06)}
+.av-voto-big{font-family:var(--font-head);font-size:2.2rem;font-weight:800;line-height:1}
+.av-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.65rem 1rem;font-size:.85rem;z-index:3000;max-width:90vw;box-shadow:0 4px 24px rgba(0,0,0,.5)}
+.av-toast.err{border-color:rgba(239,68,68,.5);color:#f87171}
+.av-toast.ok{border-color:rgba(16,185,129,.5);color:#34d399}
+.av-empty{text-align:center;color:var(--muted);padding:2rem 1rem;font-size:.9rem}
+.av-empty .big{font-size:2.2rem;margin-bottom:.4rem}
+.av-prog{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+input[type=file]{padding:.5rem;font-size:.8rem}
+input[type=datetime-local]{color-scheme:dark}
+.bnav-item.link{text-decoration:none}
+.main.wide{max-width:1040px}
+.ed-bar{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;position:relative;z-index:1}
+.ed-bar h3{font-size:1.15rem}
+.ed-grid{display:grid;grid-template-columns:1fr;gap:1rem;position:relative;z-index:1}
+@media(min-width:860px){.ed-grid{grid-template-columns:minmax(0,1fr) 310px;align-items:start}}
+.ed-static{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.65rem .9rem;font-size:.88rem}
+.ed-modi{display:flex;flex-direction:column;gap:.45rem}
+.ed-modi button{text-align:left;border:1px solid var(--border);background:transparent;color:var(--text);border-radius:10px;padding:.6rem .8rem;font-family:var(--font-body);font-size:.85rem;cursor:pointer;transition:all .15s}
+.ed-modi button small{display:block;color:var(--muted);font-size:.72rem;margin-top:.1rem}
+.ed-modi button.on{background:rgba(59,130,246,.18);border-color:var(--accent)}
+.ed-modi button.on small{color:var(--accent2)}
+.ed-modi button:disabled{opacity:.55;cursor:not-allowed}
+.av-attach{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:.4rem}
+.av-attach-btn{display:flex;flex-direction:column;align-items:center;gap:.35rem;width:84px;padding:.7rem .3rem;background:var(--surface2);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:var(--font-body);font-size:.78rem;cursor:pointer}
+.av-attach-btn span{font-size:1.4rem;line-height:1}
+.av-attach-btn:hover{border-color:var(--accent)}
+.av-check{display:flex!important;align-items:center;gap:.7rem;text-transform:none!important;letter-spacing:0!important;font-size:.9rem!important;color:var(--text)!important;margin:0!important;padding:.55rem .2rem;cursor:pointer;font-weight:400!important}
+.av-check input{width:auto;padding:0;accent-color:var(--accent);flex-shrink:0}
+.av-group{margin-bottom:1.1rem}
+.av-group-h{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-head);font-size:1rem;font-weight:700;padding:.4rem .1rem;margin-bottom:.5rem;border-bottom:1px solid var(--border);position:relative;z-index:1}
+.av-group-h span{font-size:.75rem;font-weight:500}
+a.av-file{text-decoration:none}
+.dz{display:flex;align-items:center;gap:.9rem;border:2px dashed rgba(255,255,255,.18);border-radius:14px;padding:1rem 1.1rem;cursor:pointer;color:var(--muted);font-size:.85rem;transition:all .15s;background:rgba(255,255,255,.02)}
+.dz:hover{border-color:var(--accent);color:var(--text)}
+.dz .dz-ico{font-size:1.6rem;line-height:1}
+.dz b{color:var(--text);font-weight:600}
+.dz-desk{display:none}
+@media(hover:hover) and (pointer:fine){.dz-desk{display:inline}.dz-touch{display:none}}
+.dz-over{border-color:var(--accent)!important;background:rgba(59,130,246,.14)!important;box-shadow:0 0 0 3px rgba(59,130,246,.25)}
+
+.av-link-btn{background:none;border:none;color:var(--accent2);font-family:var(--font-body);font-size:.75rem;cursor:pointer;padding:.2rem 0}
+
+
+/* ── Segreteria ── */
+.sg-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;font-size:.8rem;color:var(--muted);margin-bottom:.8rem;position:relative;z-index:1}
+.sg-crumb button{background:none;border:none;color:var(--accent2);cursor:pointer;font-family:var(--font-body);font-size:.8rem;padding:.15rem .2rem}
+.sg-crumb b{color:var(--text);font-weight:600}
+.sg-row{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.7rem .85rem;margin-bottom:.45rem;color:var(--text);font-family:var(--font-body);cursor:pointer;position:relative;z-index:1}
+.sg-row:hover{border-color:rgba(59,130,246,.45)}
+.sg-row.static{cursor:default}.sg-row.static:hover{border-color:var(--border)}
+.sg-ico{flex-shrink:0;width:36px;height:36px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.sg-body{flex:1;min-width:0}
+.sg-name{font-weight:600;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-meta{font-size:.72rem;color:var(--muted);display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.1rem}
+.sg-acts{display:flex;gap:.35rem;flex-shrink:0}
+.sg-bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.85rem;position:relative;z-index:1}
+.sg-bar .grow{flex:1;min-width:150px}
+.sg-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.6rem;margin-bottom:.9rem;position:relative;z-index:1}
+.sg-stats .stat-card{padding:.7rem .9rem}.sg-stats .stat-val{font-size:1.4rem}
+.sg-doc{margin-bottom:.7rem;padding:.9rem 1rem}
+.sg-doc-h{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem;flex-wrap:wrap}
+.sg-doc-h .nm{font-family:var(--font-head);font-weight:700;font-size:.98rem;flex:1;min-width:140px}
+.sg-doc-h .mt{font-size:.72rem;color:var(--muted);width:100%}
+.sg-line{display:grid;grid-template-columns:104px 1fr;gap:.3rem .7rem;align-items:center;padding:.5rem 0;border-top:1px solid var(--border)}
+.sg-line .lb{font-size:.8rem;font-weight:600}
+.sg-line .st{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.sg-chk{display:inline-flex!important;align-items:center;gap:.35rem;font-size:.78rem!important;text-transform:none!important;letter-spacing:0!important;color:var(--text)!important;margin:0!important;cursor:pointer;font-weight:400!important;padding:.2rem .45rem;border:1px solid var(--border);border-radius:7px}
+.sg-chk input{width:auto;padding:0;margin:0;accent-color:var(--accent)}
+.sg-chk.off{opacity:.5}
+.sg-fchip{display:inline-flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:.2rem .5rem;font-size:.74rem;color:var(--text);cursor:pointer;font-family:var(--font-body);max-width:230px}
+.sg-fchip:hover{border-color:var(--accent)}
+.sg-fchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-grid2{display:grid;grid-template-columns:1fr;gap:0 1rem}
+@media(min-width:900px){.sg-grid2{grid-template-columns:1fr 1fr}}
+.sg-sec{margin-bottom:1.4rem;position:relative;z-index:1}
+.sg-sec-h{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-family:var(--font-head);font-size:1.02rem;font-weight:700;padding:.35rem .1rem;margin-bottom:.55rem;border-bottom:1px solid var(--border)}
+.sg-sec-h span{font-size:.75rem;font-weight:500;color:var(--muted);font-family:var(--font-body)}
+.sg-note{font-size:.78rem;color:var(--muted);margin:.2rem 0 .6rem}
+.sg-pick{max-height:46vh;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:.3rem .6rem;background:var(--surface2)}
+.sg-pick .gh{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:.6rem 0 .1rem}
+.sg-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.sg-table th,.sg-table td{padding:.4rem .5rem;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.sg-table tr.sec td{background:var(--surface2);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.sg-box{display:inline-block;width:13px;height:13px;border:1.5px solid var(--muted);border-radius:3px}
+.sg-modal-wide{max-width:760px!important}
+.sg-prev{width:100%;height:62vh;border:1px solid var(--border);border-radius:10px;background:#fff}
+.sg-prev-img{max-width:100%;max-height:62vh;display:block;margin:0 auto;border-radius:8px}
+.sg-fname{background:var(--surface2);border:1px dashed var(--border);border-radius:8px;padding:.5rem .7rem;font-size:.85rem;word-break:break-all}
+.sg-fname b{color:var(--accent2)}
+.sg-prog{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:.5rem}
+.sg-prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+.badge.sg-ok{background:rgba(16,185,129,.18);color:#34d399}.badge.sg-no{background:rgba(239,68,68,.18);color:#f87171}
+.bottom-nav .bnav-item{flex:1;min-width:0}
+@media print{body::before,body::after,.navbar,.bottom-nav{display:none!important}}
+</style>
+</head>
+<body>
+
+<nav id="navbar" class="navbar hide">
+  <div class="navbar-brand">
+    <img src="https://raw.githubusercontent.com/slammix1559/ITS/main/logoITS.png" alt="ITS" style="height:80px;width:auto;display:block">
+  </div>
+  <div class="navbar-actions">
+    <a class="btn btn-sm btn-outline" href="index.html" title="Torna al Libretto digitale">&#128216; Libretto digitale</a>
+    <button class="btn btn-sm btn-outline" onclick="esci()">Esci</button>
+  </div>
+</nav>
+
+<div id="view-nologin" class="login-wrap hide">
+  <div class="login-card" style="text-align:center">
+    <img src="https://raw.githubusercontent.com/slammix1559/ITS/main/logoITS.png" alt="ITS" style="height:150px;width:auto;display:block;margin:0 auto 1rem">
+    <h3 style="margin-bottom:.5rem">Segreteria</h3>
+    <p style="color:var(--muted);font-size:.9rem;margin-bottom:1.25rem" id="nologin-msg">Per entrare accedi con le stesse credenziali del Libretto digitale.</p>
+    <a class="btn btn-primary" style="width:100%" href="index.html">&#128216; Vai al Libretto digitale per accedere</a>
+  </div>
+</div>
+
+<div id="view-app" class="hide">
+  <div class="main wide">
+    <div id="app" class="fade-in"></div>
+  </div>
+</div>
+
+<div id="bottom-nav" class="bottom-nav hide">
+  <a class="bnav-item link" href="index.html"><span class="bicon">&#128216;</span>Libretto</a>
+  <button class="bnav-item active" id="bnav-drive" onclick="location.hash='#drive'"><span class="bicon">&#128193;</span>File</button>
+  <button class="bnav-item" id="bnav-docenti" onclick="location.hash='#docenti'"><span class="bicon">&#128101;</span>Docenti</button>
+  <button class="bnav-item" id="bnav-attestazioni" onclick="location.hash='#attestazioni'"><span class="bicon">&#127891;</span>Attestaz.</button>
+  <button class="bnav-item" id="bnav-sede" onclick="location.hash='#sede'"><span class="bicon">&#128452;&#65039;</span>In sede</button>
+  <button class="bnav-item" id="bnav-distinta" onclick="location.hash='#distinta'"><span class="bicon">&#128203;</span>Distinta</button>
+</div>
+
+<div id="modal" class="modal-overlay hide" onclick="if(event.target===this)chiudiModal()">
+  <div class="modal-box" id="modal-box"></div>
+</div>
+
+<script>
+const API_URL="https://script.google.com/macros/s/AKfycbxohEO2opD6VJXudoJlvMBCqbCKzaKpXkdasz9CK01xw9QT9VP6LNIu4SfrNjcgTPRrVw/exec";
+const MAX_MB=10;
+const TIPI=["CI","CF","CV"];
+const TIPO_LBL={CI:"Carta d'identità",CF:"Codice fiscale",CV:"Curriculum vitae"};
+const PARTICELLE=["de","di","da","del","della","dello","dei","degli","delle","dal","dalla","dalle","dai","lo","la","le","li","van","von","mc","mac","san","santa","ben","el","al"];
+let _token=localStorage.getItem("its_token")||null;
+let _user=null;
+try{_user=JSON.parse(localStorage.getItem("its_user"));}catch(e){}
+let _info=null,_doc=null,_att=null,_fald=null,_cur=null,_up=null,_dist=null,_viewUrl=null,_exp={};
+
+const $=id=>document.getElementById(id);
+const SH=id=>$(id).classList.remove("hide");
+const HD=id=>$(id).classList.add("hide");
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function p2(n){return String(n).padStart(2,"0");}
+function fmtD(ms){if(!ms)return"";const d=new Date(Number(ms));return p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear();}
+function fmtDT(ms){if(!ms)return"";const d=new Date(Number(ms));return fmtD(ms)+" "+p2(d.getHours())+":"+p2(d.getMinutes());}
+function fmtSize(b){b=Number(b)||0;return b<1024?b+" B":b<1048576?Math.round(b/1024)+" KB":(b/1048576).toFixed(1)+" MB";}
+function toast(msg,tipo){const t=document.createElement("div");t.className="av-toast "+(tipo||"");t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3600);}
+function gestione(){return !!(_info&&_info.gestione);}
+function norm(s){let t=String(s==null?"":s).toLowerCase();try{t=t.normalize("NFD").replace(/[̀-ͯ]/g,"");}catch(e){}return t;}
+function cognomeDa(nome){
+  const t=String(nome||"").trim().split(/\s+/).filter(Boolean);
+  if(!t.length)return"";let n=1;
+  while(n<t.length-1&&PARTICELLE.indexOf(norm(t[n-1]))>=0)n++;
+  return t.slice(0,n).join(" ");
+}
+function estDa(nome){const m=String(nome||"").match(/\.([A-Za-z0-9]{1,5})$/);return m?m[1].toLowerCase():"";}
+function iconaFile(f){const m=f.mime||"";return m.indexOf("pdf")>=0?"&#128213;":m.indexOf("image")===0?"&#128444;&#65039;":m.indexOf("sheet")>=0||m.indexOf("excel")>=0?"&#128215;":"&#128196;";}
+
+async function api(action,payload){
+  let r;
+  try{r=await fetch(API_URL,{method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,payload:payload||{},token:_token||""})});}
+  catch(e){throw new Error("Impossibile raggiungere il server.");}
+  let d;
+  try{d=await r.json();}catch(e){throw new Error("Risposta server non valida.");}
+  if(d&&d.code==="AUTH"){sessioneScaduta(d.error||d.message);throw new Error("Sessione scaduta.");}
+  if(!d||d.success===false){const e=new Error((d&&(d.message||d.error))||"Errore sconosciuto.");if(d&&d.url)e.url=d.url;throw e;}
+  return d;
+}
+function sessioneScaduta(msg){
+  _token=null;try{localStorage.removeItem("its_token");}catch(e){}
+  HD("view-app");HD("navbar");HD("bottom-nav");SH("view-nologin");
+  $("nologin-msg").textContent="Sessione scaduta o non presente. Accedi dal Libretto digitale: poi torna qui.";
+}
+function esci(){
+  if(_token)fetch(API_URL,{method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"logout",payload:{},token:_token})}).catch(()=>{});
+  _token=null;_user=null;try{localStorage.removeItem("its_token");localStorage.removeItem("its_user");}catch(e){}
+  location.href="index.html";
+}
+function apriModal(html,wide){$("modal-box").className="modal-box"+(wide?" sg-modal-wide":"");$("modal-box").innerHTML=html;SH("modal");}
+function chiudiModal(){HD("modal");$("modal-box").innerHTML="";if(_viewUrl){URL.revokeObjectURL(_viewUrl);_viewUrl=null;}}
+function caricamento(msg){$("app").innerHTML=`<div style="text-align:center;padding:3rem"><div class="spinner"></div><div class="av-prog" id="prog">${esc(msg||"")}</div></div>`;}
+function prog(msg){const e=$("prog");if(e)e.textContent=msg;}
+function errore(e){$("app").innerHTML=`<div class="alert alert-danger" style="margin-bottom:.75rem">${esc(e.message)}</div><button class="btn btn-outline" onclick="route()">Riprova</button>`;}
+
+/* ───────── Router ───────── */
+function route(){
+  if(!_token||!_user){sessioneScaduta();return;}
+  const h=decodeURIComponent(location.hash.slice(1));
+  const i=h.indexOf("="),k=i<0?h:h.slice(0,i),v=i<0?"":h.slice(i+1);
+  const tab=["docenti","attestazioni","sede","distinta"].indexOf(k)>=0?k:"drive";
+  ["drive","docenti","attestazioni","sede","distinta"].forEach(t=>$("bnav-"+t).classList.toggle("active",t===tab));
+  window.scrollTo(0,0);
+  (async()=>{
+    try{
+      if(!_info){_info=await api("sgInfo",{});$("bnav-distinta").classList.toggle("hide",!_info.gestione);}
+      if(tab==="docenti")await vediDocenti();
+      else if(tab==="attestazioni")await vediAttestazioni();
+      else if(tab==="sede")await vediSede();
+      else if(tab==="distinta")await vediDistinta();
+      else await vediDrive(v);
+    }catch(e){errore(e);}
+  })();
+}
+window.addEventListener("hashchange",route);
+
+/* ═════════════ FILE: visualizza / scarica ═════════════ */
+async function leggiFile(id){
+  const r=await api("sgScarica",{fileId:id});
+  const bin=atob(r.dati),u=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return {nome:r.nome,mime:r.mime,blob:new Blob([u],{type:r.mime||"application/octet-stream"}),url:r.url};
+}
+function salvaBlob(blob,nome){
+  const u=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+async function scarica(id){
+  try{toast("Download in corso…");const f=await leggiFile(id);salvaBlob(f.blob,f.nome);}
+  catch(e){errFile(e);}
+}
+function errFile(e){
+  if(e.url)apriModal(`<h3 style="margin-bottom:.6rem">File non apribile qui</h3><p class="text-muted" style="font-size:.9rem;margin-bottom:1rem">${esc(e.message)}</p><div style="display:flex;gap:.5rem"><a class="btn btn-primary" style="flex:1" target="_blank" rel="noopener" href="${esc(e.url)}">Apri in Drive</a><button class="btn btn-outline" onclick="chiudiModal()">Chiudi</button></div>`);
+  else toast(e.message,"err");
+}
+async function apri(id){
+  apriModal(`<div style="text-align:center;padding:2rem"><div class="spinner"></div><div class="av-prog">Apertura del file…</div></div>`,true);
+  try{
+    const f=await leggiFile(id);
+    if(_viewUrl)URL.revokeObjectURL(_viewUrl);
+    _viewUrl=URL.createObjectURL(f.blob);
+    window._lastBlob=f;
+    let corpo;
+    if(f.mime==="application/pdf")corpo=`<iframe class="sg-prev" src="${_viewUrl}" title="${esc(f.nome)}"></iframe><div class="av-hint">Se l'anteprima non compare (alcuni telefoni mostrano solo la prima pagina) usa «Apri in una scheda» o «Scarica».</div>`;
+    else if((f.mime||"").indexOf("image/")===0&&f.mime!=="image/heic"&&f.mime!=="image/tiff")corpo=`<img class="sg-prev-img" src="${_viewUrl}" alt="${esc(f.nome)}">`;
+    else corpo=`<div class="av-empty"><div class="big">&#128196;</div>Anteprima non disponibile per questo tipo di file.<br>Scaricalo per aprirlo.</div>`;
+    apriModal(`<h3 style="margin-bottom:.7rem;word-break:break-all;font-size:1rem">${esc(f.nome)}</h3>${corpo}
+      <div style="display:flex;gap:.5rem;margin-top:.9rem;flex-wrap:wrap">
+        <button class="btn btn-primary" style="flex:1" onclick="salvaBlob(window._lastBlob.blob,window._lastBlob.nome)">&#11015;&#65039; Scarica</button>
+        <a class="btn btn-outline" style="flex:1" target="_blank" rel="noopener" href="${_viewUrl}">Apri in una scheda</a>
+        <button class="btn btn-outline" onclick="chiudiModal()">Chiudi</button></div>`,true);
+  }catch(e){chiudiModal();errFile(e);}
+}
+function chipFile(f){return `<button class="sg-fchip" title="${esc(f.name)}" onclick="apri('${f.id}')"><span>&#128206;</span><span>${esc(f.name)}</span></button>`;}
+
+/* ═════════════ FILE: sfoglia il Drive ═════════════ */
+async function vediDrive(id){
+  caricamento();
+  const r=await api("sgLista",id?{folderId:id}:{});
+  _cur=r;
+  const cr=r.percorso.map((c,i)=>i===r.percorso.length-1?`<b>${esc(c.name)}</b>`:`<button onclick="location.hash='${i===0?"#drive":"#drive="+c.id}'">${esc(c.name)}</button>`).join(" › ");
+  let h=`<div class="page-header"><h2>Segreteria</h2><p>${gestione()?"Cartelle e documenti dell'ITS. Puoi scaricare e caricare.":"Cartelle e documenti dell'ITS (sola consultazione e download)."}</p></div>`;
+  h+=`<div class="sg-crumb">&#128193; ${cr}</div>`;
+  h+=`<div class="sg-bar"><input class="grow" type="search" id="q-drive" placeholder="Cerca in questa cartella…" oninput="filtraDrive()">`;
+  if(gestione())h+=`<button class="btn btn-primary" onclick="caricaQui()">&#11014;&#65039; Carica file</button>`;
+  h+=`<button class="btn btn-outline" onclick="route()" title="Aggiorna">&#8635;</button></div>`;
+  if(r.cartellaDocenti)h+=`<div class="alert" style="background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);margin-bottom:.8rem;font-size:.85rem">&#128101; Per il quadro completo dei documenti di ogni docente apri il <a class="av-link" href="#docenti"><b>report Docenti</b></a>.</div>`;
+  if(r.attestazione)h+=`<div class="alert" style="background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);margin-bottom:.8rem;font-size:.85rem">&#127891; Stato delle attestazioni per anno nella pagina <a class="av-link" href="#attestazioni"><b>Attestazioni</b></a>.</div>`;
+  h+=`<div id="lista-drive">`;
+  if(!r.cartelle.length&&!r.files.length)h+=`<div class="av-empty"><div class="big">&#128194;</div>Cartella vuota.</div>`;
+  r.cartelle.forEach(c=>{h+=`<button class="sg-row" data-n="${esc(norm(c.name))}" onclick="location.hash='#drive=${c.id}'"><span class="sg-ico">&#128193;</span><span class="sg-body"><span class="sg-name">${esc(c.name)}</span></span><span class="text-muted">&#8250;</span></button>`;});
+  r.files.forEach(f=>{
+    const tb=f.tipi.map(t=>`<span class="badge badge-blue">${t}</span>`).join(" ");
+    h+=`<div class="sg-row static" data-n="${esc(norm(f.name))}"><span class="sg-ico">${iconaFile(f)}</span><span class="sg-body"><span class="sg-name">${esc(f.name)}</span><span class="sg-meta"><span>${fmtSize(f.size)}</span><span>${fmtDT(f.mod)}</span>${tb}</span></span>
+      <span class="sg-acts"><button class="btn btn-outline btn-sm" onclick="apri('${f.id}')">Apri</button><button class="btn btn-outline btn-sm" onclick="scarica('${f.id}')" title="Scarica">&#11015;&#65039;</button></span></div>`;
+  });
+  h+=`</div>`;
+  $("app").innerHTML=h;
+}
+function filtraDrive(){
+  const q=norm($("q-drive").value.trim());
+  document.querySelectorAll("#lista-drive [data-n]").forEach(e=>e.classList.toggle("hide",!!q&&e.getAttribute("data-n").indexOf(q)<0));
+}
+async function caricaQui(){
+  const c=_cur;
+  if(c.cartellaDocente){apriUpload({modo:"docente",folderId:c.cartella.id,soggetto:c.cartella.name,cognome:cognomeDa(c.cartella.name),dopo:()=>{_doc=null;vediDrive(c.cartella.id);}});return;}
+  if(c.attestazione){
+    try{
+      if(!_att)_att=await api("sgAttestazioni",{});
+      const sez=_att.sezioni.find(s=>s.attestId===c.cartella.id);
+      if(sez){apriUpload({modo:"attestazione",folderId:c.cartella.id,docenti:sez.docenti,titolo:sez.titolo,dopo:()=>{_att=null;vediDrive(c.cartella.id);}});return;}
+    }catch(e){}
+    apriUpload({modo:"attestazione",folderId:c.cartella.id,docenti:[],dopo:()=>{_att=null;vediDrive(c.cartella.id);}});return;
+  }
+  apriUpload({modo:"libero",folderId:c.cartella.id,dopo:()=>vediDrive(c.cartella.id)});
+}
+
+/* ═════════════ CARICAMENTO (con rinomina) ═════════════ */
+let _upFile=null;
+function apriUpload(o){
+  _up=o;_upFile=null;
+  const dz=`<div class="form-group"><label>File (max ${MAX_MB} MB)</label>
+    <div class="dz" data-dz="up" onclick="$('up-in').click()"><div class="dz-ico">&#11014;&#65039;</div>
+      <div><b><span class="dz-desk">Trascina qui il file</span><span class="dz-touch">Scegli il file</span></b><br><span class="dz-desk">oppure clicca per sceglierlo</span><span class="dz-touch">tocca per sceglierlo dal telefono</span></div></div>
+    <input type="file" class="hide" id="up-in" onchange="scegliUp(this)">
+    <div id="up-file" class="av-hint"></div></div>`;
+  let h=`<h3 style="margin-bottom:.9rem">${o.modo==="docente"?"Carica documento":o.modo==="attestazione"?"Carica attestazione fine iter":"Carica file"}</h3>`;
+  if(o.modo==="docente"){
+    h+=`<div class="sg-note">Docente: <b>${esc(o.soggetto)}</b></div>${dz}
+      <div class="form-group"><label>Che documento è?</label><div style="display:flex;flex-wrap:wrap;gap:.5rem">
+      ${TIPI.map(t=>`<label class="sg-chk"><input type="checkbox" class="up-t" value="${t}" onchange="aggiornaNome()"> ${TIPO_LBL[t]} (${t})</label>`).join("")}
+      <label class="sg-chk"><input type="checkbox" id="up-altro" onchange="aggiornaNome();$('up-desc-w').classList.toggle('hide',!this.checked)"> Altro</label></div>
+      <div class="av-hint">Se il file contiene più documenti, spunta tutte le voci.</div></div>
+      <div class="form-group hide" id="up-desc-w"><label>Descrizione del documento</label><input id="up-desc" maxlength="80" placeholder="es. Certificato medico" oninput="aggiornaNome()"></div>
+      <div class="form-group"><label>Cognome (nel nome del file)</label><input id="up-cog" value="${esc(o.cognome||"")}" oninput="aggiornaNome()"></div>`;
+  }else if(o.modo==="attestazione"){
+    const opts=(o.docenti||[]).map((d,i)=>`<option value="${i}">${esc(d.nome)}${d.files&&d.files.length?" (già presente)":""}</option>`).join("");
+    h+=`${o.titolo?`<div class="sg-note">${esc(o.titolo)}</div>`:""}${dz}
+      <div class="form-group"><label>Per quale docente?</label><select id="up-doc" onchange="scegliDocUp()">${opts}<option value="-1">Altro (scrivo il cognome)</option></select></div>
+      <div class="form-group"><label>Cognome (nel nome del file)</label><input id="up-cog" value="${esc(o.docenti&&o.docenti[0]?o.docenti[0].cognome:"")}" oninput="aggiornaNome()"></div>`;
+    if(!(o.docenti||[]).length)o._soloAltro=true;
+  }else h+=dz;
+  h+=`<div class="form-group"><label>Il file verrà salvato come</label><div class="sg-fname" id="up-nome">—</div></div>
+    <div id="up-err" class="alert alert-danger hide" style="margin-bottom:.7rem"></div>
+    <div class="sg-prog hide" id="up-pg"><i id="up-pgi"></i></div>
+    <div style="display:flex;gap:.5rem;margin-top:.8rem"><button class="btn btn-primary" style="flex:1" id="up-go" onclick="eseguiUpload()">&#11014;&#65039; Carica</button><button class="btn btn-outline" onclick="chiudiModal()">Annulla</button></div>`;
+  apriModal(h);
+  if(o.modo==="attestazione"&&!(o.docenti||[]).length){$("up-doc").value="-1";}
+  aggiornaNome();
+}
+function scegliDocUp(){
+  const i=Number($("up-doc").value),d=(_up.docenti||[])[i];
+  $("up-cog").value=d?d.cognome:"";aggiornaNome();
+}
+function scegliUp(input){const f=input.files&&input.files[0];input.value="";impostaFile(f);}
+function impostaFile(f){
+  if(!f)return;
+  if(!f.size){toast("File vuoto, oppure è una cartella: trascina solo file.","err");return;}
+  if(f.size>MAX_MB*1048576){toast(f.name+": supera "+MAX_MB+" MB.","err");return;}
+  _upFile=f;
+  if($("up-file"))$("up-file").innerHTML=`&#128206; <b>${esc(f.name)}</b> · ${fmtSize(f.size)}`;
+  aggiornaNome();
+}
+function nomeCalcolato(){
+  const o=_up;if(!o||!_upFile)return{err:"Scegli prima il file."};
+  const ext=estDa(_upFile.name);if(!ext)return{err:"Il file non ha estensione."};
+  const pul=s=>String(s||"").replace(/[\\\/:*?"<>|]/g," ").replace(/\s+/g," ").trim();
+  if(o.modo==="libero")return{nome:pul(_upFile.name.replace(/\.[A-Za-z0-9]{1,5}$/,""))+"."+ext};
+  const cog=pul($("up-cog")?$("up-cog").value:"").toUpperCase();
+  if(!cog)return{err:"Scrivi il cognome."};
+  if(o.modo==="attestazione")return{nome:"Attestazione fine iter "+cog+"."+ext,cog};
+  const tipi=Array.from(document.querySelectorAll(".up-t")).filter(c=>c.checked).map(c=>c.value);
+  const altro=$("up-altro").checked,desc=pul($("up-desc").value);
+  if(altro&&!desc)return{err:"Descrivi il documento nel campo «Altro»."};
+  if(!tipi.length&&!altro)return{err:"Scegli che documento è."};
+  return{nome:tipi.concat(altro?[desc]:[]).concat([cog]).join(" ")+"."+ext,tipi,altro,desc,cog};
+}
+function aggiornaNome(){
+  if(!$("up-nome"))return;
+  const r=nomeCalcolato();
+  $("up-nome").innerHTML=r.err?`<span class="text-muted">${esc(r.err)}</span>`:`<b>${esc(r.nome)}</b>`;
+}
+async function eseguiUpload(){
+  const r=nomeCalcolato();HD("up-err");
+  if(r.err){$("up-err").textContent=r.err;SH("up-err");return;}
+  const o=_up,b=$("up-go");b.disabled=true;b.innerHTML=`<span class="spinner" style="width:16px;height:16px"></span> Caricamento…`;
+  SH("up-pg");$("up-pgi").style.width="35%";
+  try{
+    const dati=await leggiBase64(_upFile);
+    $("up-pgi").style.width="65%";
+    const p={folderId:o.folderId,modo:o.modo,nome:_upFile.name,mime:_upFile.type||"",dati,cognome:r.cog||""};
+    if(o.modo==="docente"){p.tipi=r.tipi;p.altro=r.altro;p.descrizione=r.desc;}
+    const res=await api("sgUpload",p);
+    $("up-pgi").style.width="100%";
+    chiudiModal();toast("Caricato come «"+res.nome+"»","ok");
+    if(o.dopo)o.dopo(res);
+  }catch(e){b.disabled=false;b.innerHTML="&#11014;&#65039; Carica";HD("up-pg");$("up-err").textContent=e.message;SH("up-err");}
+}
+function leggiBase64(file){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onerror=()=>rej(new Error("Impossibile leggere "+file.name));
+    fr.onload=()=>{const s=String(fr.result);res(s.substring(s.indexOf(",")+1));};
+    fr.readAsDataURL(file);
+  });
+}
+/* trascinamento file sulla zona del modale */
+(function(){
+  const hasFiles=ev=>ev.dataTransfer&&Array.from(ev.dataTransfer.types||[]).indexOf("Files")>=0;
+  const zona=ev=>ev.target&&ev.target.closest?ev.target.closest("[data-dz]"):null;
+  const pulisci=ex=>document.querySelectorAll(".dz-over").forEach(x=>{if(x!==ex)x.classList.remove("dz-over");});
+  ["dragenter","dragover"].forEach(t=>document.addEventListener(t,ev=>{
+    if(!hasFiles(ev))return;ev.preventDefault();
+    const z=zona(ev);pulisci(z);
+    if(z){z.classList.add("dz-over");ev.dataTransfer.dropEffect="copy";}else ev.dataTransfer.dropEffect="none";
+  }));
+  document.addEventListener("dragleave",ev=>{if(!ev.relatedTarget)pulisci(null);});
+  document.addEventListener("drop",ev=>{
+    if(!hasFiles(ev))return;ev.preventDefault();pulisci(null);
+    const z=zona(ev);if(z&&ev.dataTransfer.files.length)impostaFile(ev.dataTransfer.files[0]);
+  });
+})();
+
+/* ═════════════ DOCENTI: dati e report ═════════════ */
+async function caricaDocenti(force){
+  if(_doc&&!force)return _doc;
+  const el=await api("sgDocentiElenco",{});
+  const D={docenti:el.docenti,senza:el.senzaCartella,flags:el.flags||{},files:{},sub:{}};
+  const ids=D.docenti.map(d=>d.folderId),N=ids.length,B=8;
+  let fatte=0;
+  const lotti=[];for(let i=0;i<N;i+=B)lotti.push(ids.slice(i,i+B));
+  let idx=0;
+  async function worker(){
+    while(idx<lotti.length){
+      const lotto=lotti[idx++];
+      const r=await api("sgDocentiFiles",{ids:lotto});
+      r.risultati.forEach(x=>{D.files[x.id]=x.files;D.sub[x.id]=x.sottocartelle;});
+      (r.errori||[]).forEach(id=>{D.files[id]=[];});
+      fatte+=lotto.length;prog("Controllo le cartelle dei docenti… "+fatte+" di "+N);
+    }
+  }
+  await Promise.all([worker(),worker()]);
+  _doc=D;return D;
+}
+function flagDi(key){const f=(_doc&&_doc.flags[key])||(_att&&_att.flags&&_att.flags[key])||{};return{dig:f.dig||"",cart:f.cart||"",firm:f.firm||""};}
+function statoDoc(d,t){
+  const files=((_doc.files[d.folderId])||[]).filter(f=>f.tipi.indexOf(t)>=0);
+  const key="D|"+d.folderId+"|"+t,f=flagDi(key),presente=files.length>0;
+  return{key,files,presente,dig:f.dig===""?presente:f.dig==="SI",cart:f.cart==="SI",firm:f.firm};
+}
+function altriFile(d){return((_doc.files[d.folderId])||[]).filter(f=>!f.tipi.length);}
+
+async function vediDocenti(){
+  caricamento("Carico l'elenco dei docenti…");
+  await caricaDocenti(false);
+  disegnaDocenti();
+}
+function idoneo(d,filtro){
+  if(filtro==="tutti")return true;
+  const s=TIPI.map(t=>statoDoc(d,t));
+  if(filtro==="incompleti")return s.some(x=>!x.presente);
+  if(filtro==="cv")return s[2].presente&&s[2].firm!=="SI";
+  if(filtro==="cart")return s.some(x=>x.presente&&!x.cart);
+  return true;
+}
+let _fDoc="tutti";
+function disegnaDocenti(){
+  const D=_doc,tot=D.docenti.length;
+  let compl=0,cvNF=0,mancano=0;
+  D.docenti.forEach(d=>{const s=TIPI.map(t=>statoDoc(d,t));if(s.every(x=>x.presente))compl++;if(s[2].presente&&s[2].firm!=="SI")cvNF++;mancano+=s.filter(x=>!x.presente).length;});
+  let h=`<div class="page-header"><h2>Documenti dei docenti</h2><p>Carta d'identità, codice fiscale e curriculum, riconosciuti dal nome dei file nelle cartelle di «Documentazione docenti».</p></div>`;
+  h+=`<div class="sg-stats"><div class="stat-card"><div class="stat-val">${tot}</div><div class="stat-lbl">Cartelle docente</div></div>
+    <div class="stat-card"><div class="stat-val text-success">${compl}</div><div class="stat-lbl">Complete</div></div>
+    <div class="stat-card"><div class="stat-val ${mancano?"text-danger":"text-success"}">${mancano}</div><div class="stat-lbl">Documenti mancanti</div></div>
+    <div class="stat-card"><div class="stat-val text-warning">${cvNF}</div><div class="stat-lbl">CV da firmare</div></div></div>`;
+  h+=`<div class="sg-bar"><input class="grow" type="search" id="q-doc" placeholder="Cerca un docente…" oninput="filtraDoc()">
+    <button class="btn btn-outline" onclick="esportaDocenti('pdf')">&#128196; PDF</button><button class="btn btn-outline" onclick="esportaDocenti('xlsx')">&#128215; Excel</button>
+    <button class="btn btn-outline" onclick="_doc=null;vediDocenti()" title="Rilegge il Drive">&#8635; Aggiorna</button></div>`;
+  h+=`<div class="tab-row" style="margin-bottom:.9rem">`+[["tutti","Tutti"],["incompleti","Con documenti mancanti"],["cv","CV non firmati"],["cart","Senza copia cartacea"]].map(([k,l])=>`<button class="tab-btn${_fDoc===k?" active":""}" onclick="_fDoc='${k}';disegnaDocenti()">${l}</button>`).join("")+`</div>`;
+  h+=`<div class="sg-grid2" id="lista-doc">`;
+  D.docenti.filter(d=>idoneo(d,_fDoc)).forEach(d=>{h+=cardDocente(d);});
+  h+=`</div>`;
+  if(_fDoc==="tutti"&&D.senza.length){
+    h+=`<div class="sg-sec" style="margin-top:1rem"><div class="sg-sec-h">Docenti senza cartella<span>${D.senza.length}</span></div><div class="sg-note">Sono nel foglio docenti ma non hanno ancora una cartella in «Documentazione docenti». Per creare la cartella usa Drive con il nome «COGNOME NOME».</div>`;
+    D.senza.forEach(d=>{h+=`<div class="sg-row static"><span class="sg-ico">&#128100;</span><span class="sg-body"><span class="sg-name">${esc(d.nome)}</span><span class="sg-meta">${esc(d.materia)}</span></span><span class="badge badge-red">Nessun documento</span></div>`;});
+    h+=`</div>`;
+  }
+  $("app").innerHTML=h;filtraDoc();
+}
+function filtraDoc(){
+  const e=$("q-doc");if(!e)return;const q=norm(e.value.trim());
+  document.querySelectorAll("#lista-doc [data-n]").forEach(x=>x.classList.toggle("hide",!!q&&x.getAttribute("data-n").indexOf(q)<0));
+}
+function cardDocente(d){
+  const altri=altriFile(d),g=gestione();
+  let h=`<div class="card sg-doc" data-n="${esc(norm(d.nome))}"><div class="sg-doc-h"><div class="nm">${esc(d.nome)}</div>
+    <a class="btn btn-outline btn-sm" href="#drive=${d.folderId}" title="Apri la cartella">&#128193;</a>
+    ${g?`<button class="btn btn-outline btn-sm" onclick="caricaDocente('${d.folderId}')">&#11014;&#65039; Carica</button>`:""}
+    <div class="mt">${esc(d.materia||"Non presente nel foglio docenti")}${d.anni&&d.anni.length?" · anno "+d.anni.join("-"):""}</div></div>`;
+  TIPI.forEach(t=>{
+    const s=statoDoc(d,t),dis=g?"":"disabled";
+    h+=`<div class="sg-line"><div class="lb">${TIPO_LBL[t]}</div><div class="st">`;
+    h+=s.presente?s.files.map(chipFile).join(""):`<span class="badge sg-no">Mancante</span>`;
+    h+=`<label class="sg-chk"><input type="checkbox" ${dis} data-k="${s.key}" data-s="${esc(d.nome)}" data-t="${t}" data-c="digitale" ${s.dig?"checked":""} onchange="tgl(this)"> Digitale</label>
+      <label class="sg-chk"><input type="checkbox" ${dis} data-k="${s.key}" data-s="${esc(d.nome)}" data-t="${t}" data-c="cartaceo" ${s.cart?"checked":""} onchange="tgl(this)"> Cartaceo</label>`;
+    if(t==="CV")h+=`<label class="sg-chk"><input type="checkbox" ${dis} data-k="${s.key}" data-s="${esc(d.nome)}" data-t="CV" data-c="firmato" data-v="SI" ${s.firm==="SI"?"checked":""} onchange="tgl(this)"> Firmato</label>
+      <label class="sg-chk"><input type="checkbox" ${dis} data-k="${s.key}" data-s="${esc(d.nome)}" data-t="CV" data-c="firmato" data-v="NO" ${s.firm==="NO"?"checked":""} onchange="tgl(this)"> Non firmato</label>`;
+    h+=`</div></div>`;
+  });
+  if(altri.length)h+=`<div class="sg-line"><div class="lb text-muted">Altri file</div><div class="st">${altri.map(chipFile).join("")}</div></div>`;
+  return h+`</div>`;
+}
+async function tgl(el){
+  const k=el.dataset.k,c=el.dataset.c;
+  let val,prima=JSON.parse(JSON.stringify(_doc.flags[k]||null));
+  if(c==="firmato"){
+    val=el.checked?el.dataset.v:"";
+    document.querySelectorAll(`input[data-k="${k}"][data-c="firmato"]`).forEach(x=>{if(x!==el)x.checked=false;});
+  }else val=el.checked?"SI":(c==="digitale"?"NO":"");
+  const f=_doc.flags[k]||(_doc.flags[k]={dig:"",cart:"",firm:""});
+  const campo={digitale:"dig",cartaceo:"cart",firmato:"firm"}[c];f[campo]=val;
+  try{await api("sgFlagSet",{chiave:k,soggetto:el.dataset.s,tipo:el.dataset.t,campo:c,valore:val});}
+  catch(e){toast(e.message,"err");if(prima)_doc.flags[k]=prima;else delete _doc.flags[k];disegnaDocenti();}
+}
+function caricaDocente(folderId){
+  const d=_doc.docenti.find(x=>x.folderId===folderId);
+  apriUpload({modo:"docente",folderId,soggetto:d.nome,cognome:d.cognome,dopo:async()=>{
+    try{const r=await api("sgDocentiFiles",{ids:[folderId]});r.risultati.forEach(x=>{_doc.files[x.id]=x.files;});}catch(e){}
+    disegnaDocenti();
+  }});
+}
+
+/* ═════════════ ATTESTAZIONI ═════════════ */
+async function caricaAtt(force){if(_att&&!force)return _att;_att=await api("sgAttestazioni",{});return _att;}
+async function vediAttestazioni(){
+  caricamento("Controllo le attestazioni…");
+  await caricaAtt(true);disegnaAtt();
+}
+function disegnaAtt(){
+  const A=_att;
+  let h=`<div class="page-header"><h2>Attestazioni fine iter</h2><p>Docenti che insegnano nell'anno (dal foglio docenti) e presenza dell'attestazione nella cartella «Attestazione fine iter».</p></div>`;
+  h+=`<div class="sg-bar"><button class="btn btn-outline" onclick="esportaAtt('pdf')">&#128196; PDF</button><button class="btn btn-outline" onclick="esportaAtt('xlsx')">&#128215; Excel</button><button class="btn btn-outline" onclick="vediAttestazioni()">&#8635; Aggiorna</button></div>`;
+  A.sezioni.forEach((s,si)=>{
+    const ok=s.docenti.filter(d=>d.files.length).length;
+    h+=`<div class="sg-sec"><div class="sg-sec-h">${esc(s.titolo)}<span>${s.docenti.length?ok+" di "+s.docenti.length+" presenti":""}</span></div>`;
+    if(s.nota)h+=`<div class="alert alert-danger" style="margin-bottom:.7rem;font-size:.85rem">${esc(s.nota)}</div>`;
+    if(s.attestId)h+=`<div class="sg-bar"><a class="btn btn-outline btn-sm" href="#drive=${s.attestId}">&#128193; Apri la cartella</a>${gestione()?`<button class="btn btn-primary btn-sm" onclick="caricaAtt2(${si},-2)">&#11014;&#65039; Carica attestazione</button>`:""}</div>`;
+    if(s.attestId&&!s.docenti.length)h+=`<div class="av-empty">Nessun docente di questo anno nel foglio docenti.</div>`;
+    s.docenti.forEach((d,di)=>{
+      h+=`<div class="sg-row static"><span class="sg-ico">${d.files.length?"&#9989;":"&#10060;"}</span><span class="sg-body"><span class="sg-name">${esc(d.nome)}</span><span class="sg-meta"><span>${esc(d.materia)}</span>${d.ambiguo?`<span class="text-warning">&#9888;&#65039; stesso cognome di un altro docente: controlla il file</span>`:""}</span>
+        ${d.files.length?`<span class="st" style="display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.35rem">${d.files.map(chipFile).join("")}</span>`:""}</span>
+        ${d.files.length?`<span class="badge sg-ok">Presente</span>`:`<span class="badge sg-no">Mancante</span>`}
+        ${gestione()&&s.attestId?`<button class="btn btn-outline btn-sm" onclick="caricaAtt2(${si},${di})">&#11014;&#65039;</button>`:""}</div>`;
+    });
+    if(s.extra.length)h+=`<div class="sg-note" style="margin-top:.7rem">File nella cartella non abbinati a un docente di questo anno:</div><div style="display:flex;gap:.35rem;flex-wrap:wrap">${s.extra.map(chipFile).join("")}</div>`;
+    h+=`</div>`;
+  });
+  $("app").innerHTML=h;
+}
+function caricaAtt2(si,di){
+  const s=_att.sezioni[si];
+  apriUpload({modo:"attestazione",folderId:s.attestId,docenti:s.docenti,titolo:s.titolo,dopo:async()=>{_att=null;_dist=null;await caricaAtt(true);if(location.hash.indexOf("attestazioni")>=0)disegnaAtt();}});
+  if(di>=0){$("up-doc").value=String(di);scegliDocUp();}
+}
+
+/* ═════════════ ESPORTAZIONI (PDF / Excel / stampa) ═════════════ */
+function caricaScript(src){
+  return new Promise((res,rej)=>{
+    const e=document.createElement("script");e.src=src;e.onload=res;e.onerror=()=>rej(new Error("Impossibile caricare "+src));document.head.appendChild(e);
+  });
+}
+async function libXlsx(){if(window.XLSX)return;await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");}
+async function libPdf(){
+  if(!(window.jspdf&&window.jspdf.jsPDF))await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  if(!(window.jspdf.jsPDF.API&&window.jspdf.jsPDF.API.autoTable))await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");
+}
+function nomeFileExp(base){const d=new Date();return base+"_"+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());}
+async function esportaTabella(fmt,titolo,sotto,head,rows,base,opz){
+  opz=opz||{};
+  try{
+    if(fmt==="xlsx"){
+      await libXlsx();
+      const aoa=[[titolo],[sotto],[],head].concat(rows.map(r=>r.map(c=>c&&c.sec?c.sec:c)));
+      const ws=XLSX.utils.aoa_to_sheet(aoa);
+      ws["!cols"]=head.map((h,i)=>({wch:Math.min(60,Math.max(String(h).length+2,...rows.map(r=>String((r[i]&&r[i].sec)||r[i]||"").length+2)))}));
+      const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Report");
+      XLSX.writeFile(wb,nomeFileExp(base)+".xlsx");
+    }else{
+      await libPdf();
+      const doc=new window.jspdf.jsPDF({orientation:opz.landscape===false?"portrait":"landscape",unit:"mm",format:"a4"});
+      doc.setFontSize(15);doc.text(titolo,14,15);doc.setFontSize(9);doc.setTextColor(100);doc.text(sotto,14,21);doc.setTextColor(0);
+      const colBox=opz.box;
+      const body=rows.map(r=>r.some(c=>c&&c.sec)?[{content:(r.find(c=>c&&c.sec)||{}).sec,colSpan:head.length,styles:{fillColor:[225,232,245],fontStyle:"bold"}}]:r);
+      doc.autoTable({head:[head],body,startY:25,styles:{fontSize:opz.fs||8,cellPadding:1.6},headStyles:{fillColor:[29,78,216]},margin:{left:14,right:14},
+        columnStyles:opz.colStyles||{},
+        didDrawCell:colBox===undefined?undefined:(d)=>{if(d.section==="body"&&d.column.index===colBox&&d.cell.colSpan===1&&d.cell.raw==="")doc.rect(d.cell.x+2,d.cell.y+d.cell.height/2-1.7,3.4,3.4);}});
+      const n=doc.internal.getNumberOfPages();
+      for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text("Pagina "+i+" di "+n,doc.internal.pageSize.getWidth()-14,doc.internal.pageSize.getHeight()-6,{align:"right"});}
+      doc.save(nomeFileExp(base)+".pdf");
+    }
+  }catch(e){
+    toast("Esportazione non riuscita ("+e.message+"). Provo la stampa.","err");
+    stampaTabella(titolo,sotto,head,rows,opz.box);
+  }
+}
+function stampaTabella(titolo,sotto,head,rows,box){
+  const w=window.open("","_blank");if(!w){toast("Il browser ha bloccato la finestra di stampa.","err");return;}
+  const tr=rows.map(r=>r.some(c=>c&&c.sec)?`<tr><td colspan="${head.length}" style="background:#e1e8f5;font-weight:700">${esc((r.find(c=>c&&c.sec)||{}).sec)}</td></tr>`:`<tr>${r.map((c,j)=>`<td>${c===""&&box===0&&j===0?"&#9744;":esc(c)}</td>`).join("")}</tr>`).join("");
+  w.document.write(`<html><head><title>${esc(titolo)}</title><style>body{font-family:Arial,sans-serif;font-size:12px;padding:16px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px 6px;text-align:left}th{background:#1d4ed8;color:#fff}</style></head><body><h2>${esc(titolo)}</h2><p>${esc(sotto)}</p><table><tr>${head.map(x=>`<th>${esc(x)}</th>`).join("")}</tr>${tr}</table></body></html>`);
+  w.document.close();w.focus();setTimeout(()=>w.print(),300);
+}
+const SINO=v=>v?"SI":"NO";
+function righeDocenti(){
+  const rows=[];
+  _doc.docenti.forEach(d=>{
+    const s=TIPI.map(t=>statoDoc(d,t));
+    const cv=s[2];
+    rows.push([d.nome,SINO(s[0].presente),SINO(s[0].dig),SINO(s[0].cart),SINO(s[1].presente),SINO(s[1].dig),SINO(s[1].cart),SINO(cv.presente),SINO(cv.dig),SINO(cv.cart),cv.firm==="SI"?"Firmato":cv.firm==="NO"?"Non firmato":"-",String(altriFile(d).length||"")]);
+  });
+  _doc.senza.forEach(d=>rows.push([d.nome+" (senza cartella)","NO","NO","NO","NO","NO","NO","NO","NO","NO","-",""]));
+  return rows;
+}
+async function esportaDocenti(fmt){
+  const head=["Docente","CI online","CI dig.","CI cart.","CF online","CF dig.","CF cart.","CV online","CV dig.","CV cart.","CV firmato","Altri file"];
+  await esportaTabella(fmt,"Documenti dei docenti","Stato al "+fmtDT(Date.now())+" · CI = carta d'identità, CF = codice fiscale, CV = curriculum",head,righeDocenti(),"Documenti_docenti",{fs:7.5,colStyles:{0:{cellWidth:62}}});
+}
+async function esportaAtt(fmt){
+  const head=["Anno","Docente","Materia","Attestazione","File"];
+  const rows=[];
+  _att.sezioni.forEach(s=>{
+    if(!s.docenti.length&&s.nota)rows.push([s.titolo,"(nessun dato)",s.nota,"-",""]);
+    s.docenti.forEach(d=>rows.push([s.titolo,d.nome,d.materia,d.files.length?"PRESENTE":"MANCANTE",d.files.map(f=>f.name).join("; ")]));
+  });
+  await esportaTabella(fmt,"Attestazioni fine iter","Stato al "+fmtDT(Date.now()),head,rows,"Attestazioni_fine_iter",{landscape:true,fs:8});
+}
+
+/* ═════════════ CATALOGO DOCUMENTI (per faldoni e distinta) ═════════════ */
+async function caricaTutto(){
+  caricamento("Carico l'elenco dei documenti…");
+  await caricaDocenti(false);prog("Controllo le attestazioni…");
+  await caricaAtt(false);
+}
+function catalogo(){
+  const out=[];
+  _doc.docenti.forEach(d=>{
+    TIPI.forEach(t=>{const s=statoDoc(d,t);if(s.presente)out.push({key:s.key,grp:d.nome,txt:TIPO_LBL[t]+" – "+d.nome,dig:s.dig,cart:s.cart,sez:"Documenti online"});});
+    altriFile(d).forEach(f=>out.push({key:"F|"+f.id,grp:d.nome,txt:f.name.replace(/\.[A-Za-z0-9]{1,5}$/,"")+" – "+d.nome,dig:true,cart:false,sez:"Documenti online"}));
+  });
+  _att.sezioni.forEach(s=>{
+    s.docenti.forEach(d=>{if(d.files.length)out.push({key:"ATT|"+s.inizio+"|"+d.key,grp:"Attestazioni "+s.titolo,txt:"Attestazione fine iter – "+d.nome,dig:true,cart:false,sez:"Attestazioni fine iter"});});
+    s.extra.forEach(f=>out.push({key:"F|"+f.id,grp:"Attestazioni "+s.titolo,txt:f.name.replace(/\.[A-Za-z0-9]{1,5}$/,""),dig:true,cart:false,sez:"Attestazioni fine iter"}));
+  });
+  return out;
+}
+
+/* ═════════════ IN SEDE: faldoni ═════════════ */
+async function caricaFald(){const r=await api("sgFaldoni",{});_fald=r.faldoni;return _fald;}
+async function vediSede(){
+  caricamento("Carico i faldoni…");
+  await caricaFald();disegnaSede();
+}
+function disegnaSede(){
+  const g=gestione();
+  let h=`<div class="page-header"><h2>Documenti in sede</h2><p>Faldoni digitali: elenchi dei documenti conservati in segreteria.</p></div>`;
+  if(g)h+=`<div class="sg-bar"><button class="btn btn-primary" onclick="modalFaldone()">&#10133; Nuovo faldone</button></div>`;
+  if(!_fald.length)h+=`<div class="av-empty"><div class="big">&#128452;&#65039;</div>Non c'è ancora nessun faldone.${g?"<br>Creane uno e aggiungi i documenti che tieni in sede.":""}</div>`;
+  _fald.forEach(f=>{
+    h+=`<div class="card sg-doc"><div class="sg-doc-h"><div class="nm">&#128452;&#65039; ${esc(f.nome)}</div><span class="badge badge-gray">${f.voci.length} document${f.voci.length===1?"o":"i"}</span>
+      ${g?`<button class="btn btn-primary btn-sm" onclick="modalAggiungi('${f.id}')">&#10133; Aggiungi</button><button class="btn btn-outline btn-sm" onclick="modalFaldone('${f.id}')" title="Rinomina">&#9998;&#65039;</button><button class="btn btn-outline btn-sm text-danger" onclick="eliminaFaldone('${f.id}')" title="Elimina">&#128465;&#65039;</button>`:""}
+      ${f.note?`<div class="mt">${esc(f.note)}</div>`:""}</div>`;
+    if(!f.voci.length)h+=`<div class="sg-line"><div class="text-muted" style="grid-column:1/-1;font-size:.85rem">Faldone vuoto.</div></div>`;
+    f.voci.forEach((v,i)=>{h+=`<div class="sg-line" style="grid-template-columns:1fr auto"><div style="font-size:.88rem">${i+1}. ${esc(v.etichetta)} ${v.tipo==="libero"?`<span class="badge badge-gray">voce libera</span>`:""}</div>${g?`<button class="btn btn-outline btn-sm" onclick="rimuoviVoce('${v.id}')" title="Togli dal faldone">&#10005;</button>`:""}</div>`;});
+    h+=`</div>`;
+  });
+  $("app").innerHTML=h;
+}
+function modalFaldone(id){
+  const f=id?_fald.find(x=>x.id===id):null;
+  apriModal(`<h3 style="margin-bottom:.9rem">${f?"Modifica faldone":"Nuovo faldone"}</h3>
+    <div class="form-group"><label>Nome</label><input id="fa-nome" maxlength="80" value="${esc(f?f.nome:"")}" placeholder="es. Faldone docenti 2026-28"></div>
+    <div class="form-group"><label>Note (facoltative)</label><input id="fa-note" maxlength="300" value="${esc(f?f.note:"")}" placeholder="es. Armadio 2, ripiano alto"></div>
+    <div id="fa-err" class="alert alert-danger hide" style="margin-bottom:.7rem"></div>
+    <div style="display:flex;gap:.5rem"><button class="btn btn-primary" style="flex:1" onclick="salvaFaldone('${id||""}')">Salva</button><button class="btn btn-outline" onclick="chiudiModal()">Annulla</button></div>`);
+}
+async function salvaFaldone(id){
+  HD("fa-err");
+  try{
+    if(id)await api("sgFaldoneModifica",{id,nome:$("fa-nome").value,note:$("fa-note").value});
+    else await api("sgFaldoneCrea",{nome:$("fa-nome").value,note:$("fa-note").value});
+    chiudiModal();_dist=null;await caricaFald();disegnaSede();
+  }catch(e){$("fa-err").textContent=e.message;SH("fa-err");}
+}
+async function eliminaFaldone(id){
+  const f=_fald.find(x=>x.id===id);
+  if(!confirm("Eliminare il faldone «"+f.nome+"» e il suo elenco? I file su Drive non vengono toccati."))return;
+  try{await api("sgFaldoneElimina",{id});await caricaFald();disegnaSede();toast("Faldone eliminato.","ok");}catch(e){toast(e.message,"err");}
+}
+async function rimuoviVoce(id){
+  try{await api("sgVoceRimuovi",{id});await caricaFald();disegnaSede();}catch(e){toast(e.message,"err");}
+}
+async function modalAggiungi(fid){
+  apriModal(`<div style="text-align:center;padding:2rem"><div class="spinner"></div><div class="av-prog">Carico i documenti…</div></div>`,true);
+  try{await caricaDocenti(false);await caricaAtt(false);}catch(e){chiudiModal();toast(e.message,"err");return;}
+  const f=_fald.find(x=>x.id===fid),gia={};f.voci.forEach(v=>{if(v.tipo==="doc")gia[v.rif]=1;});
+  const cat=catalogo();let h=`<h3 style="margin-bottom:.4rem">Aggiungi a «${esc(f.nome)}»</h3><div class="sg-note">Spunta i documenti presenti online che tieni anche in sede, oppure scrivi una voce libera.</div>
+    <input type="search" id="pk-q" placeholder="Cerca…" oninput="filtraPick()" style="margin-bottom:.6rem"><div class="sg-pick" id="pk-list">`;
+  let g="";
+  cat.forEach(c=>{if(c.grp!==g){g=c.grp;h+=`<div class="gh" data-g="1">${esc(g)}</div>`;}
+    h+=`<label class="av-check" data-n="${esc(norm(c.txt))}"><input type="checkbox" class="pk" data-k="${esc(c.key)}" data-l="${esc(c.txt)}" ${gia[c.key]?"disabled checked":""}> <span>${esc(c.txt)}${gia[c.key]?" <span class='text-muted'>(già nel faldone)</span>":""}</span></label>`;});
+  h+=`</div><div class="form-group" style="margin-top:.8rem"><label>Voce libera (documento non presente online)</label><input id="pk-free" maxlength="200" placeholder="es. Contratto Rossi Mario"></div>
+    <div id="pk-err" class="alert alert-danger hide" style="margin-bottom:.7rem"></div>
+    <div style="display:flex;gap:.5rem"><button class="btn btn-primary" style="flex:1" onclick="salvaPick('${fid}')">Aggiungi</button><button class="btn btn-outline" onclick="chiudiModal()">Annulla</button></div>`;
+  apriModal(h,true);
+}
+function filtraPick(){
+  const q=norm($("pk-q").value.trim());
+  document.querySelectorAll("#pk-list label[data-n]").forEach(e=>e.classList.toggle("hide",!!q&&e.getAttribute("data-n").indexOf(q)<0));
+  document.querySelectorAll("#pk-list .gh").forEach(gh=>{let n=gh.nextElementSibling,v=false;while(n&&!n.classList.contains("gh")){if(!n.classList.contains("hide"))v=true;n=n.nextElementSibling;}gh.classList.toggle("hide",!v);});
+}
+async function salvaPick(fid){
+  HD("pk-err");
+  const voci=Array.from(document.querySelectorAll(".pk:checked:not(:disabled)")).map(c=>({tipo:"doc",rif:c.dataset.k,etichetta:c.dataset.l}));
+  const lib=$("pk-free").value.trim();if(lib)voci.push({tipo:"libero",etichetta:lib});
+  if(!voci.length){$("pk-err").textContent="Seleziona almeno un documento o scrivi una voce libera.";SH("pk-err");return;}
+  try{const r=await api("sgVoceAggiungi",{faldoneId:fid,voci});chiudiModal();_dist=null;await caricaFald();disegnaSede();toast(r.aggiunte+" aggiunt"+(r.aggiunte===1?"o":"i")+" al faldone.","ok");}
+  catch(e){$("pk-err").textContent=e.message;SH("pk-err");}
+}
+
+/* ═════════════ DISTINTA DOCUMENTI ═════════════ */
+async function vediDistinta(){
+  if(!gestione()){$("app").innerHTML=`<div class="alert alert-danger">Solo coordinatore e tutor possono generare la distinta.</div>`;return;}
+  await caricaTutto();prog("Carico i faldoni…");await caricaFald();
+  if(!_dist)_dist={liberi:[]};
+  disegnaDistinta();
+}
+function titoloDistinta(){return "Distinta documenti del "+fmtD(Date.now());}
+function disegnaDistinta(){
+  const cat=catalogo();
+  const sezioni={};
+  cat.forEach(c=>{(sezioni[c.sez]=sezioni[c.sez]||[]).push(c);});
+  let h=`<div class="page-header"><h2>Genera distinta documenti</h2><p>Spunta i documenti da includere: quelli online, quelli nei faldoni e quelli che aggiungi a mano.</p></div>`;
+  h+=`<div class="form-group"><label>Titolo della distinta</label><input id="ds-titolo" value="${esc(_dist.titolo||titoloDistinta())}" maxlength="100"></div>
+    <div class="sg-bar"><input class="grow" type="search" id="ds-q" placeholder="Cerca un documento…" oninput="filtraDist()">
+    <button class="btn btn-outline btn-sm" onclick="dsTutti(true)">Seleziona tutto</button><button class="btn btn-outline btn-sm" onclick="dsTutti(false)">Nessuno</button>
+    <span class="badge badge-blue" id="ds-cnt"></span></div>`;
+  Object.keys(sezioni).forEach((s,si)=>{
+    h+=`<div class="sg-sec"><div class="sg-sec-h"><label class="av-check" style="margin:0"><input type="checkbox" class="ds-sec" data-s="${si}" onchange="dsSezione(this)" checked> ${esc(s)}</label><span>${sezioni[s].length}</span></div>`;
+    let g="";
+    sezioni[s].forEach(c=>{
+      if(c.grp!==g){g=c.grp;h+=`<div class="sg-note" data-g="1" style="margin:.5rem 0 0;font-weight:600">${esc(g)}</div>`;}
+      const nota=[c.dig?"Digitale":"",c.cart?"Cartaceo":""].filter(Boolean).join(" + ");
+      h+=`<label class="av-check ds-r" data-n="${esc(norm(c.txt))}" data-sec="${si}"><input type="checkbox" class="ds" data-sez="${esc(c.sez)}" data-t="${esc(c.txt)}" data-nota="${esc(nota)}" onchange="dsConta()" checked> <span>${esc(c.txt)} ${nota?`<span class="badge badge-gray">${nota}</span>`:""}</span></label>`;
+    });
+    h+=`</div>`;
+  });
+  h+=`<div class="sg-sec"><div class="sg-sec-h">Documenti in sede (faldoni)<span>${_fald.reduce((n,f)=>n+f.voci.length,0)}</span></div>`;
+  if(!_fald.length)h+=`<div class="sg-note">Nessun faldone. Puoi crearli dalla pagina «In sede».</div>`;
+  _fald.forEach(f=>{
+    h+=`<div class="sg-note" style="margin:.5rem 0 0;font-weight:600">&#128452;&#65039; ${esc(f.nome)}</div>`;
+    if(!f.voci.length)h+=`<div class="sg-note">vuoto</div>`;
+    f.voci.forEach(v=>{h+=`<label class="av-check ds-r" data-n="${esc(norm(v.etichetta))}"><input type="checkbox" class="ds" data-sez="${esc("In sede – "+f.nome)}" data-t="${esc(v.etichetta)}" data-nota="In sede" onchange="dsConta()" checked> <span>${esc(v.etichetta)}</span></label>`;});
+  });
+  h+=`</div><div class="sg-sec"><div class="sg-sec-h">Altri documenti<span>non presenti in nessun elenco</span></div>
+    <div style="display:flex;gap:.5rem"><input id="ds-free" maxlength="200" placeholder="Scrivi un documento da aggiungere…" onkeydown="if(event.key==='Enter'){event.preventDefault();dsAggiungi();}"><button class="btn btn-outline" onclick="dsAggiungi()">Aggiungi</button></div><div id="ds-liberi"></div></div>`;
+  h+=`<div class="sg-bar" style="position:sticky;bottom:78px;background:var(--bg);padding:.6rem 0;margin-top:1rem"><button class="btn btn-primary grow" onclick="generaDistinta()">&#128203; Genera distinta</button><button class="btn btn-outline" onclick="storicoDistinte()">Storico</button></div>`;
+  $("app").innerHTML=h;
+  disegnaLiberi();dsConta();
+}
+function disegnaLiberi(){
+  $("ds-liberi").innerHTML=_dist.liberi.map((t,i)=>`<label class="av-check ds-r" data-n="${esc(norm(t))}"><input type="checkbox" class="ds" data-sez="Altri documenti" data-t="${esc(t)}" data-nota="" onchange="dsConta()" checked> <span style="flex:1">${esc(t)}</span><button type="button" class="btn btn-outline btn-sm" onclick="event.preventDefault();dsTogli(${i})">&#10005;</button></label>`).join("");
+  dsConta();
+}
+function dsAggiungi(){const e=$("ds-free"),t=e.value.trim();if(!t)return;_dist.liberi.push(t);e.value="";disegnaLiberi();}
+function dsTogli(i){_dist.liberi.splice(i,1);disegnaLiberi();}
+function dsConta(){const n=document.querySelectorAll(".ds:checked").length,t=document.querySelectorAll(".ds").length;if($("ds-cnt"))$("ds-cnt").textContent=n+" di "+t+" selezionati";}
+function dsTutti(v){document.querySelectorAll(".ds,.ds-sec").forEach(c=>c.checked=v);dsConta();}
+function dsSezione(el){document.querySelectorAll(`.ds-r[data-sec="${el.dataset.s}"] .ds`).forEach(c=>c.checked=el.checked);dsConta();}
+function filtraDist(){
+  const q=norm($("ds-q").value.trim());
+  document.querySelectorAll(".ds-r").forEach(e=>e.classList.toggle("hide",!!q&&e.getAttribute("data-n").indexOf(q)<0));
+}
+function righeSelezionate(){
+  return Array.from(document.querySelectorAll(".ds:checked")).map(c=>({sez:c.dataset.sez,txt:c.dataset.t,nota:c.dataset.nota||""}));
+}
+async function generaDistinta(){
+  const righe=righeSelezionate();
+  if(!righe.length){toast("Seleziona almeno un documento.","err");return;}
+  const titolo=($("ds-titolo").value||"").trim()||titoloDistinta();
+  _dist.titolo=titolo;
+  let id=null;
+  try{const r=await api("sgDistintaSalva",{titolo,righe});id=r.id;}
+  catch(e){toast("Distinta non archiviata: "+e.message,"err");}
+  mostraDistinta({titolo,righe,data:Date.now(),id});
+}
+function datiDistinta(d){
+  const ordine=[],per={};
+  d.righe.forEach(r=>{if(!per[r.sez]){per[r.sez]=[];ordine.push(r.sez);}per[r.sez].push(r);});
+  const rows=[];let n=0;
+  ordine.forEach(s=>{rows.push([{sec:s},"",""]);per[s].forEach(r=>{n++;rows.push(["",n+". "+r.txt,r.nota||""]);});});
+  return{head:["Verif.","Documento","Note"],rows,tot:n};
+}
+function mostraDistinta(d){
+  window._ds=d;const x=datiDistinta(d);
+  let tr="";x.rows.forEach(r=>{tr+=r[0]&&r[0].sec?`<tr class="sec"><td colspan="3">${esc(r[0].sec)}</td></tr>`:`<tr><td><span class="sg-box"></span></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`;});
+  apriModal(`<h3 style="margin-bottom:.2rem">${esc(d.titolo)}</h3><div class="sg-note">${x.tot} documenti · ${fmtDT(d.data)}</div>
+    <div style="max-height:52vh;overflow:auto;margin-bottom:.9rem"><table class="sg-table"><tr><th style="width:48px">Verif.</th><th>Documento</th><th>Note</th></tr>${tr}</table></div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn btn-primary" style="flex:1" onclick="esportaDistinta('pdf')">&#128196; PDF</button><button class="btn btn-outline" style="flex:1" onclick="esportaDistinta('xlsx')">&#128215; Excel</button><button class="btn btn-outline" onclick="esportaDistinta('stampa')">&#128424;&#65039; Stampa</button><button class="btn btn-outline" onclick="chiudiModal()">Chiudi</button></div>`,true);
+}
+async function esportaDistinta(fmt){
+  const d=window._ds,x=datiDistinta(d),sotto="Generata il "+fmtDT(d.data)+" · "+x.tot+" documenti";
+  if(fmt==="stampa"){stampaTabella(d.titolo,sotto,x.head,x.rows,0);return;}
+  await esportaTabella(fmt,d.titolo,sotto,x.head,x.rows,"Distinta_documenti",{landscape:false,fs:9,box:0,colStyles:{0:{cellWidth:16},2:{cellWidth:34}}});
+}
+async function storicoDistinte(){
+  apriModal(`<div style="text-align:center;padding:2rem"><div class="spinner"></div></div>`);
+  try{
+    const r=await api("sgDistinte",{});
+    let h=`<h3 style="margin-bottom:.8rem">Distinte generate</h3>`;
+    if(!r.distinte.length)h+=`<div class="av-empty">Nessuna distinta ancora generata.</div>`;
+    r.distinte.forEach(d=>{h+=`<button class="sg-row" onclick="riapriDistinta('${d.id}')"><span class="sg-ico">&#128203;</span><span class="sg-body"><span class="sg-name">${esc(d.titolo)}</span><span class="sg-meta"><span>${fmtDT(d.data)}</span><span>${d.n} documenti</span><span>${esc(d.autore)}</span></span></span></button>`;});
+    h+=`<button class="btn btn-outline" style="width:100%;margin-top:.5rem" onclick="chiudiModal()">Chiudi</button>`;
+    apriModal(h);
+  }catch(e){chiudiModal();toast(e.message,"err");}
+}
+async function riapriDistinta(id){
+  try{const r=await api("sgDistintaGet",{id});mostraDistinta({titolo:r.titolo,righe:r.righe,data:r.data,id});}catch(e){toast(e.message,"err");}
+}
+
+/* ───────── Avvio ───────── */
+(function init(){
+  if(!_token||!_user){sessioneScaduta();$("nologin-msg").textContent="Per entrare accedi con le stesse credenziali del Libretto digitale.";return;}
+  const ok=["COORDINATORE","TUTOR","ORIENTATRICE","ORIENTATORE"].indexOf(_user.ruolo)>=0;
+  if(!ok){sessioneScaduta();$("nologin-msg").textContent="La Segreteria è riservata al team: coordinatore, tutor e orientatori.";return;}
+  HD("view-nologin");SH("view-app");SH("navbar");SH("bottom-nav");
+  if(!location.hash)history.replaceState(null,"","#drive");
+  route();
+})();
+</script>
+</body>
+</html>
