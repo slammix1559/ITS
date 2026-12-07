@@ -427,6 +427,7 @@ function buildBottomNav(){
   else if(r==="TUTOR") items.push({id:"orario",icon:"&#128197;",label:"Orario"},{id:"voti",icon:"&#128202;",label:"Voti"},{id:"presenze",icon:"&#9989;",label:"Presenze"},{id:"aula",icon:"&#127979;",label:"Aula",href:"aula.html"},{id:"comunicazioni",icon:"&#128226;",label:"Bacheca",notif:true});
   else if(r==="DOCENTE") items.push({id:"orario",icon:"&#128197;",label:"Orario"},{id:"voti",icon:"&#128202;",label:"Voti"},{id:"aula",icon:"&#127979;",label:"Aula",href:"aula.html"},{id:"comunicazioni",icon:"&#128226;",label:"Bacheca",notif:true},{id:"disponibilita-docente",icon:"&#128198;",label:"Disponib."});
   else if(r==="ORIENTATRICE"||r==="ORIENTATORE") items.push({id:"eventi",icon:"&#128198;",label:"Eventi"},{id:"contatti",icon:"&#128222;",label:"Contatti"},{id:"note",icon:"&#128214;",label:"Note"},{id:"comunicazioni",icon:"&#128226;",label:"Bacheca",notif:true});
+  if(["COORDINATORE","TUTOR","ORIENTATRICE","ORIENTATORE"].indexOf(r)>=0)items.push({id:"segreteria",icon:"&#128451;&#65039;",label:"Segret.",href:"segreteria.html"});
   $("bottom-nav").innerHTML=items.map(it=>it.href?`<a class="bnav-item" href="${it.href}" style="text-decoration:none"><span class="bicon">${it.icon}</span>${esc(it.label)}</a>`:`<button class="bnav-item${it.id==="home"?" active":""}" onclick="switchPane('${it.id}')" id="bnav-${it.id}"><span class="bicon">${it.icon}</span>${esc(it.label)}${it.notif?`<span class="bnav-dot hide" id="bnav-dot-${it.id}"></span>`:""}</button>`).join("");
 }
 
