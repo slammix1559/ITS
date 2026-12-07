@@ -358,7 +358,7 @@ function route(){
   window.scrollTo(0,0);
   (async()=>{
     try{
-      if(!_info){_info=await api("sgInfo",{});$("bnav-distinta").classList.toggle("hide",!_info.gestione);}
+      if(!_info){_info=await api("sgInfo",{});$("bnav-distinta").classList.toggle("hide",!_info.distinta);}
       if(tab==="docenti")await vediDocenti();
       else if(tab==="attestazioni")await vediAttestazioni();
       else if(tab==="sede")await vediSede();
@@ -864,7 +864,7 @@ async function salvaPick(fid){
 
 /* ═════════════ DISTINTA DOCUMENTI ═════════════ */
 async function vediDistinta(){
-  if(!gestione()){$("app").innerHTML=`<div class="alert alert-danger">Solo coordinatore e tutor possono generare la distinta.</div>`;return;}
+  if(!_info.distinta){$("app").innerHTML=`<div class="alert alert-danger">Solo il coordinatore può generare la distinta.</div>`;return;}
   await caricaTutto();prog("Carico i faldoni…");await caricaFald();
   if(!_dist)_dist={liberi:[]};
   disegnaDistinta();
