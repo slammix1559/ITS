@@ -897,26 +897,32 @@ function disegnaDistinta(){
     f.voci.forEach(v=>{h+=`<label class="av-check ds-r" data-n="${esc(norm(v.etichetta))}"><input type="checkbox" class="ds" data-sez="${esc("In sede – "+f.nome)}" data-t="${esc(v.etichetta)}" data-nota="In sede" onchange="dsConta()" checked> <span>${esc(v.etichetta)}</span></label>`;});
   });
   h+=`</div><div class="sg-sec"><div class="sg-sec-h">Altri documenti<span>non presenti in nessun elenco</span></div>
-    <div style="display:flex;gap:.5rem"><input id="ds-free" maxlength="200" placeholder="Scrivi un documento da aggiungere…" onkeydown="if(event.key==='Enter'){event.preventDefault();dsAggiungi();}"><button class="btn btn-outline" onclick="dsAggiungi()">Aggiungi</button></div><div id="ds-liberi"></div></div>`;
+    <div class="sg-note">Premi «+» per aggiungere una riga vuota e scrivi il documento a mano.</div>
+    <div id="ds-liberi"></div>
+    <button type="button" class="btn btn-outline" id="ds-plus" style="width:100%;margin-top:.5rem;font-size:1.3rem;line-height:1" onclick="dsAggiungi()" title="Aggiungi una riga">+</button></div>`;
   h+=`<div class="sg-bar" style="position:sticky;bottom:78px;background:var(--bg);padding:.6rem 0;margin-top:1rem"><button class="btn btn-primary grow" onclick="generaDistinta()">&#128203; Genera distinta</button><button class="btn btn-outline" onclick="storicoDistinte()">Storico</button></div>`;
   $("app").innerHTML=h;
   disegnaLiberi();dsConta();
 }
-function disegnaLiberi(){
-  $("ds-liberi").innerHTML=_dist.liberi.map((t,i)=>`<label class="av-check ds-r" data-n="${esc(norm(t))}"><input type="checkbox" class="ds" data-sez="Altri documenti" data-t="${esc(t)}" data-nota="" onchange="dsConta()" checked> <span style="flex:1">${esc(t)}</span><button type="button" class="btn btn-outline btn-sm" onclick="event.preventDefault();dsTogli(${i})">&#10005;</button></label>`).join("");
+function dsLeggiLiberi(){document.querySelectorAll(".dsf-t").forEach(e=>{const i=+e.dataset.i;if(_dist.liberi[i])_dist.liberi[i].t=e.value;const c=e.closest("label").querySelector(".dsf");if(c&&_dist.liberi[i])_dist.liberi[i].on=c.checked;});}
+function disegnaLiberi(fuoco){
+  $("ds-liberi").innerHTML=_dist.liberi.map((o,i)=>`<label class="av-check" style="gap:.4rem"><input type="checkbox" class="dsf" ${o.on?"checked":""} onchange="dsLeggiLiberi();dsConta()"><input class="dsf-t grow" data-i="${i}" maxlength="200" value="${esc(o.t)}" placeholder="Scrivi qui il documento…" oninput="dsLeggiLiberi();dsConta()" onkeydown="if(event.key==='Enter'){event.preventDefault();dsAggiungi();}"><button type="button" class="btn btn-outline btn-sm" onclick="event.preventDefault();dsTogli(${i})" title="Elimina la riga">&#10005;</button></label>`).join("");
+  if(fuoco){const e=document.querySelectorAll(".dsf-t");if(e.length)e[e.length-1].focus();}
   dsConta();
 }
-function dsAggiungi(){const e=$("ds-free"),t=e.value.trim();if(!t)return;_dist.liberi.push(t);e.value="";disegnaLiberi();}
-function dsTogli(i){_dist.liberi.splice(i,1);disegnaLiberi();}
-function dsConta(){const n=document.querySelectorAll(".ds:checked").length,t=document.querySelectorAll(".ds").length;if($("ds-cnt"))$("ds-cnt").textContent=n+" di "+t+" selezionati";}
-function dsTutti(v){document.querySelectorAll(".ds,.ds-sec").forEach(c=>c.checked=v);dsConta();}
+function dsAggiungi(){dsLeggiLiberi();_dist.liberi.push({t:"",on:true});disegnaLiberi(true);}
+function dsTogli(i){dsLeggiLiberi();_dist.liberi.splice(i,1);disegnaLiberi();}
+function dsConta(){const lib=Array.from(document.querySelectorAll(".dsf-t")).filter(e=>e.value.trim()),n=document.querySelectorAll(".ds:checked").length+lib.filter(e=>e.closest("label").querySelector(".dsf").checked).length,t=document.querySelectorAll(".ds").length+lib.length;if($("ds-cnt"))$("ds-cnt").textContent=n+" di "+t+" selezionati";}
+function dsTutti(v){document.querySelectorAll(".ds,.dsf,.ds-sec").forEach(c=>c.checked=v);dsLeggiLiberi();dsConta();}
 function dsSezione(el){document.querySelectorAll(`.ds-r[data-sec="${el.dataset.s}"] .ds`).forEach(c=>c.checked=el.checked);dsConta();}
 function filtraDist(){
   const q=norm($("ds-q").value.trim());
   document.querySelectorAll(".ds-r").forEach(e=>e.classList.toggle("hide",!!q&&e.getAttribute("data-n").indexOf(q)<0));
 }
 function righeSelezionate(){
-  return Array.from(document.querySelectorAll(".ds:checked")).map(c=>({sez:c.dataset.sez,txt:c.dataset.t,nota:c.dataset.nota||""}));
+  const r=Array.from(document.querySelectorAll(".ds:checked")).map(c=>({sez:c.dataset.sez,txt:c.dataset.t,nota:c.dataset.nota||""}));
+  document.querySelectorAll(".dsf-t").forEach(e=>{const t=e.value.trim();if(t&&e.closest("label").querySelector(".dsf").checked)r.push({sez:"Altri documenti",txt:t,nota:""});});
+  return r;
 }
 async function generaDistinta(){
   const righe=righeSelezionate();
