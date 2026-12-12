@@ -715,22 +715,30 @@ async function salvaPeriodoOrario(){
   setTimeout(()=>renderOrario(),1200);
 }
 
-async function inviaEmailOrario(ignoraConflitti){
+async function inviaEmailOrario(ignora){
   const msg=$("or-set-msg");
   if(!msg)return;
-  const domanda=ignoraConflitti
-    ?"Ci sono conflitti di aula. Inviare comunque l'email con il PDF dell'orario a tutti i docenti e alla dirigenza?"
+  const domanda=ignora
+    ?"Inviare comunque? I docenti senza indirizzo email non riceveranno l'orario e i conflitti di aula restano. L'email con il PDF andrà agli altri docenti e alla dirigenza."
     :"Inviare l'email con il PDF dell'orario a tutti i docenti e alla dirigenza?";
   if(!confirm(domanda))return;
-  msg.innerHTML=`<div style="text-align:center"><div class="spinner" style="width:20px;height:20px"></div><small style="display:block;margin-top:.5rem;opacity:.7">Controllo aule, generazione PDF e invio in corso…</small></div>`;
-  const r=await api("inviaEmailOrario",ignoraConflitti===true?{ignoraConflitti:true}:{});
+  msg.innerHTML=`<div style="text-align:center"><div class="spinner" style="width:20px;height:20px"></div><small style="display:block;margin-top:.5rem;opacity:.7">Controllo aule e indirizzi, generazione PDF e invio in corso…</small></div>`;
+  const r=await api("inviaEmailOrario",ignora===true?{ignoraConflitti:true,ignoraMancanti:true}:{});
   if(!r.success){msg.innerHTML=`<div class="alert alert-danger">${esc(r.message||"Errore")}</div>`;return;}
   const er=r.emailResult||{};
-  if(er.conflitti&&er.conflitti.length){
-    const n=er.conflitti.length, MAX=15;
-    const voci=er.conflitti.slice(0,MAX).map(c=>`<li style="margin-bottom:.4rem"><b>${esc(c.giorno)} ${esc(c.dataIT)}</b> · ${esc(c.aula)} (${esc(c.dalle)}–${esc(c.alle)})<br>${c.lezioni.map(l=>`${esc(l.annualita)}° anno · ${esc(l.modulo)} · ${esc(l.docente)} (${esc(l.dalleStr)}–${esc(l.alleStr)})`).join(' <b>⟷</b> ')}</li>`).join("");
-    const altri=n>MAX?`<div style="font-size:.8rem;margin-top:.3rem">… e altri ${n-MAX} conflitti.</div>`:"";
-    msg.innerHTML=`<div class="alert alert-danger" style="text-align:left"><b>⚠️ Email NON inviata: ${n===1?"rilevato 1 conflitto":"rilevati "+n+" conflitti"} di aula</b><ul style="margin:.5rem 0 0 1.1rem;padding:0;font-size:.82rem">${voci}</ul>${altri}<div style="font-size:.8rem;margin-top:.5rem;opacity:.85">Correggi l'orario e rinvia. Se la sovrapposizione è voluta (per esempio una lezione congiunta) puoi inviare comunque.</div><button class="btn" style="margin-top:.6rem" onclick="inviaEmailOrario(true)">Invia comunque</button></div>`;
+  const conf=er.conflitti||[], manc=er.mancanti||[];
+  if(conf.length||manc.length){
+    const MAX=15;
+    let sezConf="", sezManc="";
+    if(conf.length){
+      const voci=conf.slice(0,MAX).map(c=>`<li style="margin-bottom:.4rem"><b>${esc(c.giorno)} ${esc(c.dataIT)}</b> · ${esc(c.aula)} (${esc(c.dalle)}–${esc(c.alle)})<br>${c.lezioni.map(l=>`${esc(l.annualita)}° anno · ${esc(l.modulo)} · ${esc(l.docente)} (${esc(l.dalleStr)}–${esc(l.alleStr)})`).join(' <b>⟷</b> ')}</li>`).join("");
+      const altri=conf.length>MAX?`<div style="font-size:.8rem;margin-top:.3rem">… e altri ${conf.length-MAX} conflitti.</div>`:"";
+      sezConf=`<div style="margin-top:.6rem"><b>🏫 ${conf.length===1?"Rilevato 1 conflitto":"Rilevati "+conf.length+" conflitti"} di aula</b><ul style="margin:.4rem 0 0 1.1rem;padding:0;font-size:.82rem">${voci}</ul>${altri}</div>`;
+    }
+    if(manc.length){
+      sezManc=`<div style="margin-top:.6rem"><b>✉️ Manca l'indirizzo email di ${manc.length===1?"1 docente":manc.length+" docenti"}</b><ul style="margin:.4rem 0 0 1.1rem;padding:0;font-size:.82rem">${manc.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div style="font-size:.8rem;margin-top:.3rem;opacity:.85">Aggiungili al foglio "docenti" del database.</div></div>`;
+    }
+    msg.innerHTML=`<div class="alert alert-danger" style="text-align:left"><b>⚠️ Email NON inviata</b>${sezConf}${sezManc}<div style="font-size:.8rem;margin-top:.6rem;opacity:.85">Correggi e rinvia. Se vuoi inviare lo stesso, i docenti senza indirizzo non riceveranno l'email.</div><button class="btn" style="margin-top:.6rem" onclick="inviaEmailOrario(true)">Invia comunque</button></div>`;
     return;
   }
   const info=er.inviata
