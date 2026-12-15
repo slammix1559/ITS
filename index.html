@@ -1002,10 +1002,40 @@ async function salvaRegistro(materia){
   const note=$("reg-note-globale").value.trim();const inputs=document.querySelectorAll("#registro-table input[data-email]");const da=[];
   inputs.forEach(inp=>{const v=inp.value.trim();if(!v)return;const num=parseFloat(v);if(isNaN(num)||num<0||num>30)return;da.push({emailStudente:inp.getAttribute("data-email"),materia,voto:num,note});});
   if(!da.length){$("reg-save-msg").innerHTML='<div class="alert alert-danger">Nessun voto da salvare.</div>';return;}
-  $("reg-save-msg").innerHTML=`<div style="text-align:center"><div class="spinner"></div></div>`;let ok=0;
-  for(const d of da){const res=await api("inserisciVoto",d);if(res.success)ok++;}
-  $("reg-save-msg").innerHTML=ok>0?`<div class="alert alert-success">${ok} voti salvati.</div>`:'<div class="alert alert-danger">Errore.</div>';
-  if(ok>0)inputs.forEach(inp=>{if(inp.value.trim())inp.value="";});setTimeout(()=>apriRegistro(),1500);
+  const msg=$("reg-save-msg"),btn=document.querySelector("#registro-table button.btn-primary");
+  const spin=t=>`<div style="text-align:center"><div class="spinner"></div><div class="text-muted" style="font-size:.8rem;margin-top:.4rem">${t}</div></div>`;
+  if(btn)btn.disabled=true;
+  msg.innerHTML=spin("Salvataggio di "+da.length+" voti in corso...");
+  const ripristina=()=>{if(btn)btn.disabled=false;};
+  let okEmails=new Set(),fallite=[],erroreGenerale="";
+  try{
+    let res=null;
+    try{res=await api("inserisciVotiBulk",{voti:da});}catch(e){if(/Sessione scaduta/i.test(e.message||""))throw e;res=null;erroreGenerale=e.message||"";}
+    if(res&&Array.isArray(res.esiti)){
+      res.esiti.forEach(x=>{if(x.success)okEmails.add(String(x.emailStudente).toLowerCase());else fallite.push(x);});
+    }else if(res&&res.success===false&&res.message&&!/azione|action/i.test(res.message)){
+      erroreGenerale=res.message;
+    }else{
+      // Fallback: server senza salvataggio in blocco -> un voto alla volta, con gestione errori
+      let i=0;
+      for(const d of da){
+        i++;msg.innerHTML=spin("Salvataggio voto "+i+" di "+da.length+"...");
+        try{const r=await api("inserisciVoto",d);if(r&&r.success)okEmails.add(d.emailStudente.toLowerCase());else fallite.push({emailStudente:d.emailStudente,message:(r&&r.message)||"Errore"});}
+        catch(e){if(/Sessione scaduta/i.test(e.message||""))throw e;fallite.push({emailStudente:d.emailStudente,message:e.message});}
+      }
+    }
+  }catch(e){
+    ripristina();
+    msg.innerHTML=`<div class="alert alert-danger">Voti NON salvati: ${esc(e.message||"errore di rete")}. Riprova.</div>`;
+    return;
+  }
+  ripristina();
+  const ok=okEmails.size;
+  if(ok>0)inputs.forEach(inp=>{if(inp.value.trim()&&okEmails.has((inp.getAttribute("data-email")||"").toLowerCase()))inp.value="";});
+  if(!ok){msg.innerHTML=`<div class="alert alert-danger">Nessun voto salvato${erroreGenerale?": "+esc(erroreGenerale):(fallite[0]&&fallite[0].message?": "+esc(fallite[0].message):"")}. I voti inseriti sono ancora qui, riprova.</div>`;return;}
+  if(fallite.length){msg.innerHTML=`<div class="alert alert-danger">${ok} voti salvati, ${fallite.length} NON salvati (restano nei campi): ${esc(fallite.map(x=>x.emailStudente).join(", "))}</div>`;return;}
+  msg.innerHTML=`<div class="alert alert-success">${ok} voti salvati.</div>`;
+  setTimeout(()=>apriRegistro(),1500);
 }
 async function caricaVotiStudente(){$("voti-content").innerHTML=`<div style="text-align:center;padding:2rem"><div class="spinner"></div></div>`;const res=await api("getVoti",{});if(!res.success){$("voti-content").innerHTML='<div class="alert alert-danger">Errore</div>';return;}const pm=res.perMateria||[];if(!pm.length){$("voti-content").innerHTML='<div class="text-muted" style="text-align:center;padding:2rem">Nessun voto.</div>';return;}let html="";pm.forEach(m=>{html+=`<div class="materia-block"><div class="materia-header"><div class="materia-name">${esc(m.materia)}</div><div class="media-chip ${votoClass(m.media)}">Media: ${m.media}/30</div></div><div class="voti-list">${m.voti.map(v=>`<div class="voto-pill"><span class="v-num ${votoClass(v.voto)}">${v.voto}</span><span class="v-date">${v.data}</span></div>`).join("")}</div><div class="divider"></div></div>`;});$("voti-content").innerHTML=html;}
 async function cambiaStudenteVoti(email){
