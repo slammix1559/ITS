@@ -1544,7 +1544,7 @@ async function inviaComunicazione(){
   if(!testo)return showErr("comm-err","Testo obbligatorio.");
   if(!destinatari.length)return showErr("comm-err","Seleziona almeno un gruppo destinatario.");
   // Invia una comunicazione per ogni destinatario selezionato (o una sola se "tutti")
-  const listaInvii=destinatari.includes("tutti")?["tutti"]:destinatari;
+  const listaInvii=[destinatari.includes("tutti")?"tutti":destinatari.join(",")];
   for(const d of listaInvii){
     const res=await api("creaComunicazione",{titolo,testo,destinatari:d});
     if(!res.success)return showErr("comm-err",res.message||"Errore invio a "+d);
