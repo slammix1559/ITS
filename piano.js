@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var STEP = 30, PX = 30;                         // 30 minuti = 30 px
+  var STEP = 30, PX = 22;                         // 30 minuti = 30 px
   var DEF_DAL = 14 * 60 + 30, DEF_AL = 19 * 60 + 30, CAP = 23 * 60 + 30;
   var GIORNI = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
 
@@ -60,7 +60,7 @@
 
   // ---------- STATO ----------
   var PO = { ann: "2", giorni: [], prima: {}, totali: {}, previste: {}, docenti: [], ambienti: [], ufs: {}, undo: [],
-             weekend: false, al: "", q: Promise.resolve(), drag: null, stato: "", pendingScroll: true };
+             weekend: false, wk: "", q: Promise.resolve(), drag: null, stato: "", pendingScroll: true };
 
   function $id(i) { return document.getElementById(i); }
   function E(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -82,22 +82,23 @@
       ".po-seg button{background:transparent;border:0;color:var(--muted);padding:.4rem .8rem;font-size:.8rem;cursor:pointer}",
       ".po-seg button.on{background:var(--accent);color:#fff}",
       ".po-stato{font-size:.75rem;color:var(--muted);margin-left:auto}",
-      ".po-wrap{display:flex;overflow-x:auto;gap:.5rem;padding-bottom:.6rem;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}",
-      ".po-axis{position:sticky;left:0;z-index:5;flex:0 0 40px;background:var(--bg);padding-top:44px}",
+      ".po-wrap{display:flex;overflow-x:auto;gap:.3rem;padding-bottom:.4rem;-webkit-overflow-scrolling:touch}",
+      ".po-axis{position:sticky;left:0;z-index:5;flex:0 0 40px;background:var(--bg);padding-top:34px}",
       ".po-axis div{height:" + (PX * 2) + "px;font-size:.66rem;color:var(--muted);text-align:right;padding-right:6px;transform:translateY(-7px)}",
-      ".po-day{flex:0 0 min(230px,78vw);scroll-snap-align:start;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}",
+      ".po-day{flex:1 1 0;min-width:104px;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}",
       ".po-day.oggi{border-color:var(--gold)}",
-      ".po-dh{display:flex;align-items:center;gap:.4rem;height:44px;padding:0 .6rem;border-bottom:1px solid var(--border);font-size:.8rem;font-weight:600}",
+      ".po-day.past{opacity:.6}",
+      ".po-dh{display:flex;align-items:center;gap:.4rem;height:34px;padding:0 .4rem;border-bottom:1px solid var(--border);font-size:.72rem;font-weight:600}",
       ".po-dh .po-ore{margin-left:auto;font-weight:500;color:var(--muted);font-size:.72rem}",
       ".po-dh button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:.95rem;padding:2px 4px}",
       ".po-body{position:relative;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent " + (PX * 2 - 1) + "px,rgba(255,255,255,.07) " + (PX * 2 - 1) + "px," + "rgba(255,255,255,.07) " + (PX * 2) + "px);touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}",
       ".po-off{position:absolute;left:0;right:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.03),rgba(255,255,255,.03) 6px,transparent 6px,transparent 12px);pointer-events:none}",
       ".po-free{position:absolute;left:0;right:0;cursor:copy}",
       ".po-free:hover{background:rgba(59,130,246,.08)}",
-      ".po-les{position:absolute;left:3px;right:3px;border-radius:8px;padding:3px 6px;overflow:hidden;color:#fff;font-size:.7rem;line-height:1.25;cursor:grab;border-left:4px solid rgba(255,255,255,.35);box-shadow:0 2px 8px rgba(0,0,0,.35);touch-action:pan-x pan-y}",
+      ".po-les{position:absolute;left:3px;right:3px;border-radius:6px;padding:2px 4px;overflow:hidden;color:#fff;font-size:.64rem;line-height:1.2;cursor:grab;border-left:4px solid rgba(255,255,255,.35);box-shadow:0 2px 8px rgba(0,0,0,.35);touch-action:pan-x pan-y}",
       ".po-les.conf{border-left-color:#34d399}",
       ".po-les.mov{opacity:.9;box-shadow:0 8px 24px rgba(0,0,0,.6);z-index:4;cursor:grabbing;touch-action:none}",
-      ".po-les b{display:block;font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+      ".po-les b{display:block;font-size:.68rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
       ".po-les span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}",
       ".po-les .po-cum{opacity:.85;font-variant-numeric:tabular-nums}",
       ".po-les .po-w{position:absolute;right:4px;top:2px;font-size:.8rem}",
@@ -110,7 +111,8 @@
       ".po-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:100%;max-width:440px;max-height:92vh;overflow-y:auto;padding:1.1rem}",
       ".po-box h3{font-size:1rem;margin-bottom:.8rem}",
       ".po-row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}",
-      ".po-box .form-group{margin-bottom:.7rem}"
+      ".po-box .form-group{margin-bottom:.7rem}",
+      ".po-nav{display:flex;align-items:center;gap:.4rem;margin-bottom:.5rem;font-size:.85rem;font-weight:600}"
     ].join("\n");
     document.head.appendChild(s);
   }
@@ -118,14 +120,18 @@
   // ---------- CARICAMENTO ----------
   function oggiISO() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
 
-  async function carica(extra) {
+  function isoDi(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function spostaSett(iso, n) { var d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return isoDi(d); }
+  function lunedi(iso) { var d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return isoDi(d); }
+
+  async function carica() {
     var pane = $id("go-pane-pianifica"); if (!pane) return;
-    if (extra) { var d = new Date((PO.al || oggiISO()) + "T12:00:00"); d.setDate(d.getDate() + 28); PO.al = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+    if (!PO.wk) PO.wk = lunedi(oggiISO());
     stato("Caricamento…");
     var r;
     try {
       var res = await Promise.all([
-        api("getPianoOrario", { annualita: PO.ann, dal: oggiISO(), al: PO.al || undefined }),
+        api("getPianoOrario", { annualita: PO.ann, dal: PO.wk, al: spostaSett(PO.wk, 6) }),
         PO.ufs[PO.ann] ? Promise.resolve(null) : api("getUF", { annualita: PO.ann })
       ]);
       r = res[0];
@@ -134,7 +140,6 @@
     if (!r.success) { pane.querySelector("#po-main").innerHTML = '<div class="alert alert-danger">' + E(r.message || "Errore") + "</div>"; return; }
     PO.giorni = r.giorni; PO.prima = r.prima || {}; PO.totali = r.totali || {}; PO.previste = r.previste || {};
     PO.docenti = r.docenti || []; PO.ambienti = r.ambienti || [];
-    if (!PO.al && r.giorni.length) PO.al = r.giorni[r.giorni.length - 1].data;
     stato(""); disegna();
   }
 
@@ -185,15 +190,14 @@
       var n = ufNum(l.modulo), top = (l.dalleMin - R.a) / STEP * PX, ht = (l.alleMin - l.dalleMin) / STEP * PX - 2;
       var nome = String(l.modulo || "").replace(/^UF\s*\d+\s*[-–]\s*/i, ""), sigla = (String(l.modulo || "").match(/UF\s*\d+/i) || [""])[0];
       var prev = PO.previste[n];
-      var cum = n ? '<span class="po-cum">ore ' + fmtH(l._c0) + "–" + fmtH(l._c1) + (prev ? " / " + fmtH(prev) : "") + "</span>" : "";
-      html += '<div class="po-les' + (l.confermato ? " conf" : "") + '" data-i="' + i + '" style="top:' + top + "px;height:" + ht + "px;background:hsl(" + hue(n) + ' 55% 30%)" title="' + E((w[i] || []).join("\n")) + '">' +
+      var righe = ["<b>" + E(sigla) + " " + E(nome) + "</b>"];
+      if (ht >= 26) righe.push("<span>" + hh(l.dalleMin) + "–" + hh(l.alleMin) + "</span>");
+      if (ht >= 38 && l.docente) righe.push("<span>" + E(l.docente) + "</span>");
+      if (ht >= 52 && l.ambiente) righe.push("<span>" + E(l.ambiente) + "</span>");
+      if (ht >= 64 && n) righe.push('<span class="po-cum">ore ' + fmtH(l._c0) + "–" + fmtH(l._c1) + (prev ? " / " + fmtH(prev) : "") + "</span>");
+      html += '<div class="po-les' + (l.confermato ? " conf" : "") + '" data-i="' + i + '" style="top:' + top + "px;height:" + ht + "px;background:hsl(" + hue(n) + ' 55% 30%)" title="' + E(l.modulo + (l.docente ? " · " + l.docente : "") + ((w[i] || []).length ? "\n⚠ " + w[i].join("\n⚠ ") : "")) + '">' +
         '<div class="po-h t" data-h="t"></div><div class="po-h b" data-h="b"></div>' +
-        (w[i] ? '<i class="po-w">⚠️</i>' : "") +
-        "<b>" + E(sigla) + " " + E(nome) + "</b>" +
-        (ht >= 40 ? "<span>" + hh(l.dalleMin) + "–" + hh(l.alleMin) + "</span>" : "") +
-        (ht >= 58 && l.docente ? "<span>" + E(l.docente) + "</span>" : "") +
-        (ht >= 76 && l.ambiente ? "<span>" + E(l.ambiente) + "</span>" : "") +
-        (ht >= 92 ? cum : "") + "</div>";
+        (w[i] ? '<i class="po-w">⚠️</i>' : "") + righe.join("") + "</div>";
     });
     return { html: html, h: h };
   }
@@ -201,7 +205,7 @@
   function colonna(g, R) {
     var d = new Date(g.data + "T12:00:00"), c = corpoGiorno(g, R);
     var min = g.lezioni.reduce(function (s, l) { return s + l.alleMin - l.dalleMin; }, 0);
-    return '<div class="po-day' + (g.data === oggiISO() ? " oggi" : "") + '" data-d="' + g.data + '">' +
+    return '<div class="po-day' + (g.data === oggiISO() ? " oggi" : g.data < oggiISO() ? " past" : "") + '" data-d="' + g.data + '">' +
       '<div class="po-dh"><span>' + GIORNI[d.getDay()] + " " + ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + '</span><span class="po-ore">' + fmtH(min) + 'h</span><button data-fin="1" title="Orario della giornata">⚙️</button></div>' +
       '<div class="po-body" style="height:' + c.h + 'px">' + c.html + "</div></div>";
   }
@@ -211,10 +215,9 @@
     var gs = giorniVisibili(); poCum(PO.giorni, PO.prima);
     var R = range(gs), axis = "";
     for (var m = R.a; m < R.b; m += 60) axis += "<div>" + hh(m) + "</div>";
-    var keepScroll = main.querySelector(".po-wrap") ? main.querySelector(".po-wrap").scrollLeft : 0;
-    main.innerHTML = '<div class="po-wrap"><div class="po-axis">' + axis + "</div>" + gs.map(function (g) { return colonna(g, R); }).join("") +
-      '<div style="flex:0 0 auto;align-self:flex-start;margin-top:.4rem"><button class="btn btn-outline btn-sm" id="po-altre">＋ 4 settimane</button></div></div>';
-    var wrap = main.querySelector(".po-wrap"); wrap.scrollLeft = keepScroll;
+    var lab = $id("po-wlab"), itd = function (s) { var p = s.split("-"); return p[2] + "/" + p[1]; };
+    if (lab && PO.wk) lab.textContent = "Settimana " + itd(PO.wk) + " – " + itd(spostaSett(PO.wk, 4));
+    main.innerHTML = '<div class="po-wrap"><div class="po-axis">' + axis + "</div>" + gs.map(function (g) { return colonna(g, R); }).join("") + "</div>";
     PO.R = R; aggiornaBarra();
   }
 
@@ -442,18 +445,17 @@
         '<button class="btn btn-outline" id="po-pdf">📄 PDF</button>' +
         '<button class="btn btn-outline" id="po-des">📝 Desiderata</button>' +
         '<label style="display:flex;gap:.3rem;align-items:center;text-transform:none;letter-spacing:0;font-size:.76rem;margin:0"><input type="checkbox" id="po-we" style="width:auto"> Sab/Dom</label>' +
-        '<span class="po-stato" id="po-stato"></span></div><div id="po-main"></div>' +
+        '<span class="po-stato" id="po-stato"></span></div><div class="po-nav"><button class="btn btn-outline btn-sm" id="po-prev">◀</button><span id="po-wlab" style="flex:1;text-align:center"></span><button class="btn btn-outline btn-sm" id="po-next">▶</button></div><div id="po-main"></div>' +
         '<div style="font-size:.72rem;color:var(--muted);margin-top:.4rem">Trascina una lezione per spostarla, tira il bordo alto/basso per cambiarne la durata (passi da 30 min; le lezioni vicine vengono spinte). Tocca un buco libero per aggiungere una lezione, ⚙️ per cambiare l\'orario di una giornata. Su telefono: tieni premuto per trascinare.</div>';
       var main = $id("po-main");
       main.addEventListener("pointerdown", onDown); main.addEventListener("pointermove", onMove, { passive: false });
       main.addEventListener("pointerup", onUp); main.addEventListener("pointercancel", onUp);
       main.addEventListener("click", function (e) {
         if (e.target.closest("[data-fin]")) { var g = dayOf(e.target); if (g) apriFinestra(g); return; }
-        if (e.target.id === "po-altre") { carica(true); return; }
         onClickBody(e);
       });
-      $id("po-anni").addEventListener("click", function (e) { var a = e.target.dataset.a; if (a && a !== PO.ann) { PO.ann = a; PO.al = ""; PO.giorni = []; segna(); carica(); } });
-      $id("po-oggi").onclick = function () { var w = document.querySelector(".po-wrap"); if (w) w.scrollTo({ left: 0, behavior: "smooth" }); };
+      $id("po-anni").addEventListener("click", function (e) { var a = e.target.dataset.a; if (a && a !== PO.ann) { PO.ann = a; PO.giorni = []; segna(); carica(); } });
+      $id("po-oggi").onclick = function () { PO.wk = lunedi(oggiISO()); carica(); }; $id("po-prev").onclick = function () { PO.wk = spostaSett(PO.wk, -7); carica(); }; $id("po-next").onclick = function () { PO.wk = spostaSett(PO.wk, 7); carica(); };
       $id("po-des").onclick = function () { if (window.apriDesiderata) window.apriDesiderata(PO.ann); }; $id("po-pdf").onclick = apriPDF; $id("po-undo").onclick = annulla; $id("po-mo").onclick = function () { apriMonteOrePO(false); };
       $id("po-we").onchange = function () { PO.weekend = this.checked; disegna(); };
       document.addEventListener("keydown", function (e) { if ((e.ctrlKey || e.metaKey) && e.key === "z" && $id("po-main") && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "")) { e.preventDefault(); annulla(); } });
