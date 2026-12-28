@@ -395,6 +395,7 @@
       '<div class="form-group"><label class="qz-chk"><input type="checkbox" ' + (im.mescolaRisposte ? "checked" : "") + ' onchange="E_imp(\'mescolaRisposte\',this.checked)"> Mescola le risposte</label></div>' +
       '<div class="form-group"><label>Durata massima (minuti, 0 = nessun limite)</label><input type="number" min="0" max="600" value="' + im.durataMin + '" oninput="E_imp(\'durataMin\',this.value)"></div>' +
       '<div class="form-group"><label class="qz-chk"><input type="checkbox" ' + (im.blocco ? "checked" : "") + ' onchange="E_imp(\'blocco\',this.checked)"> Blocca lo schermo (schermo intero, uscite controllate)</label></div>' +
+      '<div class="form-group"><label class="qz-chk"><input type="checkbox" ' + (im.soloAvanti ? "checked" : "") + ' onchange="E_imp(\'soloAvanti\',this.checked)"> Solo avanti: dopo aver risposto non si può tornare indietro</label></div>' +
       '<div class="form-group"><label>Uscite consentite prima della consegna automatica</label><input type="number" min="0" max="20" value="' + im.maxUscite + '" oninput="E_imp(\'maxUscite\',this.value)"><div class="av-hint">0 = alla prima uscita il test si consegna da solo.</div></div>' +
       '<div class="form-group"><label>Soglia di sufficienza (%) = voto 18</label><input type="number" min="30" max="95" value="' + im.soglia + '" oninput="E_imp(\'soglia\',this.value)"><div class="av-hint">100% = 30. Sotto la soglia il voto scende in proporzione.</div></div>' +
       '<div class="form-group" style="margin:0"><label class="qz-chk"><input type="checkbox" ' + (im.mostraPunteggio ? "checked" : "") + ' onchange="E_imp(\'mostraPunteggio\',this.checked)"> Mostra agli studenti il punteggio a test chiuso</label></div>' +
@@ -665,7 +666,9 @@
   function fmtT(ms) { ms = Math.max(0, ms); var s = Math.floor(ms / 1000), m = Math.floor(s / 60); s = s % 60; var h = Math.floor(m / 60); m = m % 60; return (h ? h + ":" + p2(m) : m) + ":" + p2(s); }
   function iniziaTest(r) {
     if (Pl.poll) { clearInterval(Pl.poll); Pl.poll = null; }
-    Pl.domande = r.domande; Pl.ris = r.risposte || {}; Pl.scad = r.scadenza; Pl.attivo = true; Pl.idx = 0; Pl.uscite = r.uscite || 0; Pl.vio = false; Pl.primo = true;
+    Pl.domande = r.domande; Pl.ris = r.risposte || {}; Pl.scad = r.scadenza; Pl.attivo = true; Pl.idx = 0;
+    if (Pl.imp && Pl.imp.soloAvanti) { var fi = Pl.domande.findIndex(function (d) { var v = Pl.ris[d.id]; return Array.isArray(v) ? !v.length : String(v === undefined || v === null ? "" : v).trim() === ""; }); Pl.idx = fi < 0 ? Pl.domande.length - 1 : fi; }
+    Pl.uscite = r.uscite || 0; Pl.vio = false; Pl.primo = true;
     document.body.classList.add("qp-lock");
     document.addEventListener("contextmenu", blocca, true); document.addEventListener("copy", blocca, true); document.addEventListener("cut", blocca, true); document.addEventListener("paste", blocca, true);
     document.addEventListener("keydown", tasti, true);
@@ -735,11 +738,21 @@
     }
     $("app").innerHTML = '<div class="qp-wrap"><div class="qp-top"><div class="qp-tit">' + Eh(Pl.titolo) + '</div>' + (Pl.scad ? '<div class="qp-timer" id="qp-timer">--:--</div>' : "") + '</div>' +
       '<div class="qp-chips">' + chips + '</div><div class="card qp-card"><div class="qz-m" style="margin-bottom:.3rem">Domanda ' + (Pl.idx + 1) + " di " + N + " · " + (Math.round(q.punti * 100) / 100) + " punt" + (q.punti === 1 ? "o" : "i") + '</div><div class="qp-testo">' + Eh(q.testo) + '</div><div style="margin-top:.9rem">' + body + "</div></div>" +
-      '<div class="qp-nav"><button class="btn btn-outline" ' + (Pl.idx === 0 ? "disabled" : "") + ' onclick="QZ.vai(' + (Pl.idx - 1) + ')">&#8592; Indietro</button><span class="text-muted" style="font-size:.8rem">' + fatte + "/" + N + " risposte</span>" +
+      '<div class="qp-nav"><button class="btn btn-outline" ' + (Pl.idx === 0 || (Pl.imp && Pl.imp.soloAvanti) ? "disabled" : "") + ' onclick="QZ.vai(' + (Pl.idx - 1) + ')">&#8592; Indietro</button><span class="text-muted" style="font-size:.8rem">' + fatte + "/" + N + " risposte</span>" +
       (Pl.idx < N - 1 ? '<button class="btn btn-primary" onclick="QZ.vai(' + (Pl.idx + 1) + ')">Avanti &#8594;</button>' : '<button class="btn btn-success" onclick="QZ.consegna()">Consegna il test</button>') + "</div></div>";
     tickTimer();
   }
-  QZ.vai = function (i) { if (i < 0 || i >= Pl.domande.length) return; Pl.idx = i; disegnaTest(); };
+  QZ.vai = function (i) {
+    if (i < 0 || i >= Pl.domande.length) return;
+    if (Pl.imp && Pl.imp.soloAvanti) {
+      if (i !== Pl.idx + 1) return;
+      var cur = Pl.ris[Pl.domande[Pl.idx].id];
+      var vuota = Array.isArray(cur) ? !cur.length : String(cur === undefined || cur === null ? "" : cur).trim() === "";
+      if (!confirm(vuota ? "Non hai risposto a questa domanda. Se vai avanti non potrai tornare indietro. Continuare?" : "Se vai avanti non potrai più tornare a questa domanda. Continuare?")) return;
+      salvaPlay();
+    }
+    Pl.idx = i; disegnaTest();
+  };
   function cambiato() { clearTimeout(Pl.deb); Pl.deb = setTimeout(function () { salvaPlay(); }, 1500); }
   QZ.rispondi = function (qid, i) { Pl.ris[qid] = String(i); cambiato(); disegnaTest(); };
   QZ.rispMulti = function (qid, i, on) { var a = Array.isArray(Pl.ris[qid]) ? Pl.ris[qid].slice() : []; var k = a.indexOf(i); if (on && k < 0) a.push(i); if (!on && k >= 0) a.splice(k, 1); Pl.ris[qid] = a; cambiato(); disegnaTest(); };
