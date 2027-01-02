@@ -113,6 +113,8 @@
       ".po-row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}",
       ".po-box .form-group{margin-bottom:.7rem}",
       ".po-nav{display:flex;align-items:center;gap:.4rem;margin-bottom:.5rem;font-size:.85rem;font-weight:600}",
+      ".po-ghost{position:absolute;left:3px;right:3px;border-radius:6px;background:rgba(59,130,246,.35);border:2px dashed var(--accent);pointer-events:none;z-index:6;font-size:.64rem;color:#fff;padding:2px 4px;overflow:hidden}",
+      ".po-day.drop{border-color:var(--accent)}",
       ".pm-grid{display:grid;gap:4px;overflow-x:auto}",
       ".pm-dn{text-align:center;font-size:.72rem;font-weight:600;color:var(--muted);padding:.2rem 0}",
       ".pm-c{min-height:92px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:3px;cursor:pointer;min-width:0}",
@@ -320,7 +322,7 @@
     var les = e.target.closest(".po-les"); if (!les) return;
     var g = dayOf(les); if (!g) return;
     var h = e.target.closest(".po-h");
-    PO.drag = { g: g, i: +les.dataset.i, mode: h ? h.dataset.h : "m", y0: e.clientY, x0: e.clientX, el: les, pid: e.pointerId, attivo: false, orig: snap(g),
+    PO.drag = { g: g, i: +les.dataset.i, mode: h ? h.dataset.h : "m", y0: e.clientY, x0: e.clientX, el: les, pid: e.pointerId, attivo: false, orig: snap(g), grab: e.clientY - les.getBoundingClientRect().top, cross: null,
                 pending: null, touch: e.pointerType !== "mouse", ultimo: g.lezioni };
     var d = PO.drag;
     if (d.touch && d.mode === "m") {           // sul touch: pressione prolungata per trascinare (lo scroll resta libero)
@@ -338,6 +340,24 @@
       d.attivo = true; d.el.classList.add("mov");
     }
     e.preventDefault();
+    if (d.mode === "m") {                       // trascinamento su un altro giorno
+      var under = document.elementFromPoint(e.clientX, e.clientY), dayEl = under && under.closest ? under.closest(".po-day") : null;
+      if (dayEl && dayEl.dataset.d !== d.g.data) {
+        var tg = PO.giorni.filter(function (x) { return x.data === dayEl.dataset.d; })[0], bd = dayEl.querySelector(".po-body");
+        if (tg && bd) {
+          var l0 = d.orig.lezioni[d.i], dur = l0.alleMin - l0.dalleMin, R0 = PO.R;
+          var st = R0.a + Math.round((e.clientY - bd.getBoundingClientRect().top - d.grab) / PX) * STEP;
+          st = Math.max(tg.finestraDal, Math.min(st, CAP - dur));
+          pulisciDrop(); dayEl.classList.add("drop");
+          var gh = document.createElement("div"); gh.className = "po-ghost";
+          gh.style.top = ((st - R0.a) / STEP * PX) + "px"; gh.style.height = (dur / STEP * PX) + "px";
+          gh.textContent = hh(st) + "–" + hh(st + dur) + " " + l0.modulo; bd.appendChild(gh);
+          d.cross = { data: tg.data, start: st }; d.el.style.opacity = ".35";
+          return;
+        }
+      }
+      if (d.cross) { d.cross = null; pulisciDrop(); d.el.style.opacity = ""; }
+    }
     var rows = Math.round(dy / PX), delta = rows * STEP, l = d.orig.lezioni[d.i], win = { dal: d.g.finestraDal, al: d.g.finestraAl }, nuovo;
     if (d.mode === "m") nuovo = poMove(d.orig.lezioni, d.i, l.dalleMin + delta, win);
     else if (d.mode === "b") nuovo = poResize(d.orig.lezioni, d.i, "b", l.alleMin + delta, win);
@@ -352,10 +372,30 @@
     var nuovoEl = body.querySelector('.po-les[data-i="' + d.i + '"]'); if (nuovoEl) { nuovoEl.classList.add("mov"); d.el = nuovoEl; try { nuovoEl.setPointerCapture(d.pid); } catch (x) { } }
   }
 
+  function pulisciDrop() {
+    var a = document.querySelectorAll(".po-ghost"), b = document.querySelectorAll(".po-day.drop"), i;
+    for (i = 0; i < a.length; i++) a[i].remove();
+    for (i = 0; i < b.length; i++) b[i].classList.remove("drop");
+  }
+
   function onUp(e) {
     var d = PO.drag; if (!d || e.pointerId !== d.pid) return;
-    clearTimeout(d.pending); PO.drag = null;
+    clearTimeout(d.pending); PO.drag = null; pulisciDrop();
     if (!d.attivo) { if (e.type === "pointerup") apriLezione(d.g, d.i); return; }
+    if (d.cross && e.type === "pointerup") {
+      var src = d.g, tg = PO.giorni.filter(function (x) { return x.data === d.cross.data; })[0];
+      if (!tg) { ripristina(src, d.orig); disegna(); return; }
+      var l = Object.assign({}, d.orig.lezioni[d.i]), dur = l.alleMin - l.dalleMin;
+      l.dalleMin = d.cross.start; l.alleMin = l.dalleMin + dur;
+      var prevTg = snap(tg); ripristina(src, d.orig);
+      var lista = clone(tg.lezioni), idx = lista.filter(function (x) { return x.dalleMin < l.dalleMin; }).length;
+      lista.splice(idx, 0, l);
+      var out = spingi(lista, idx, { dal: Math.min(tg.finestraDal, l.dalleMin), al: tg.finestraAl });
+      if (!out) { toast("Le lezioni vicine non ci stanno nella giornata.", true); disegna(); return; }
+      src.lezioni.splice(d.i, 1); tg.lezioni = out; if (l.dalleMin < tg.finestraDal) tg.finestraDal = l.dalleMin;
+      commit([{ g: src, prima: d.orig }, { g: tg, prima: prevTg }]); disegna(); return;
+    }
+    if (d.cross) { ripristina(d.g, d.orig); disegna(); return; }
     var cambiato = JSON.stringify(snap(d.g).lezioni) !== JSON.stringify(d.orig.lezioni);
     if (!cambiato) { disegna(); return; }
     commit([{ g: d.g, prima: d.orig }]);
@@ -523,7 +563,7 @@
         '<button class="btn btn-outline" id="po-des">📝 Desiderata</button>' +
         '<label style="display:flex;gap:.3rem;align-items:center;text-transform:none;letter-spacing:0;font-size:.76rem;margin:0"><input type="checkbox" id="po-we" style="width:auto"> Sab/Dom</label>' +
         '<span class="po-stato" id="po-stato"></span></div><div class="po-nav"><button class="btn btn-outline btn-sm" id="po-prev">◀</button><span id="po-wlab" style="flex:1;text-align:center"></span><button class="btn btn-outline btn-sm" id="po-next">▶</button></div><div id="po-main"></div>' +
-        '<div style="font-size:.72rem;color:var(--muted);margin-top:.4rem">Trascina una lezione per spostarla, tira il bordo alto/basso per cambiarne la durata (passi da 30 min; le lezioni vicine vengono spinte). Tocca un buco libero per aggiungere una lezione, ⚙️ per cambiare l\'orario di una giornata. Su telefono: tieni premuto per trascinare.</div>';
+        '<div style="font-size:.72rem;color:var(--muted);margin-top:.4rem">Trascina una lezione per spostarla (anche su un altro giorno), tira il bordo alto/basso per cambiarne la durata (passi da 30 min; le lezioni vicine vengono spinte). Tocca un buco libero per aggiungere una lezione, ⚙️ per cambiare l\'orario di una giornata. Su telefono: tieni premuto per trascinare.</div>';
       var main = $id("po-main");
       main.addEventListener("pointerdown", onDown); main.addEventListener("pointermove", onMove, { passive: false });
       main.addEventListener("pointerup", onUp); main.addEventListener("pointercancel", onUp);
