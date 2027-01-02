@@ -341,12 +341,46 @@
     var m = modal('<h3>' + (isNew ? "Nuova lezione" : "Lezione") + " · " + g.dataIT + "</h3>" +
       '<div class="form-group"><label>Unità formativa</label><select id="po-uf">' + optUF + "</select></div>" +
       '<div class="po-row"><div class="form-group"><label>Dalle</label><select id="po-da">' + opzioniOre(l.dalleMin, 6 * 60, CAP - STEP) + '</select></div><div class="form-group"><label>Alle</label><select id="po-a">' + opzioniOre(l.alleMin, 6 * 60 + STEP, CAP) + "</select></div></div>" +
-      '<div class="form-group"><label>Docente</label><input id="po-doc" list="po-dl" value="' + E(l.docente) + '"><datalist id="po-dl">' + PO.docenti.map(function (x) { return '<option value="' + E(x) + '">'; }).join("") + "</datalist></div>" +
+      (function () {
+        var lista = PO.docenti.slice(); if (l.docente && lista.indexOf(l.docente) < 0) lista.push(l.docente);
+        return '<div class="form-group"><label>Docente</label><div style="display:flex;gap:.5rem"><select id="po-doc" style="flex:1"><option value="">— nessuno —</option>' +
+          lista.map(function (x) { return '<option value="' + E(x) + '"' + (x === l.docente ? " selected" : "") + ">" + E(x) + "</option>"; }).join("") +
+          '</select><button type="button" class="btn btn-outline" id="po-nd" title="Aggiungi un nuovo docente">➕</button></div>' +
+          '<div id="po-ndbox" class="hide" style="margin-top:.6rem;padding:.7rem;border:1px solid var(--border,#334);border-radius:10px">' +
+          '<div class="form-group"><label>Cognome e nome</label><input id="po-nd-n" placeholder="Es. Rossi Mario"></div>' +
+          '<div class="form-group"><label>Email (per l\'accesso all\'app)</label><input id="po-nd-e" type="email" placeholder="nome@scuola.it"></div>' +
+          '<div class="form-group"><label>Telefono</label><input id="po-nd-t" type="tel"></div>' +
+          '<div class="form-group"><label>UF associata</label><select id="po-nd-uf">' + optUF.replace(' selected', "") + '</select></div>' +
+          '<div class="form-group"><label>Anno</label><select id="po-nd-a"><option value="1"' + (PO.ann === "1" ? " selected" : "") + '>1° anno</option><option value="2"' + (PO.ann === "2" ? " selected" : "") + '>2° anno</option><option value="1-2">1° e 2° anno</option></select></div>' +
+          '<div id="po-nd-err" class="alert alert-danger hide" style="margin-bottom:.5rem"></div>' +
+          '<button type="button" class="btn btn-primary" style="width:100%" id="po-nd-ok">Salva docente</button></div></div>';
+      })() +
       '<div class="form-group"><label>Aula / ambiente</label><input id="po-amb" list="po-al" value="' + E(l.ambiente) + '"><datalist id="po-al">' + PO.ambienti.map(function (x) { return '<option value="' + E(x) + '">'; }).join("") + "</datalist></div>" +
       '<div class="form-group"><label>Note</label><input id="po-note" value="' + E(l.note) + '"></div>' +
       '<label style="display:flex;gap:.5rem;align-items:center;text-transform:none;letter-spacing:0;font-size:.85rem;color:var(--text);margin-bottom:.9rem"><input type="checkbox" id="po-conf" style="width:auto"' + (l.confermato ? " checked" : "") + "> Lezione confermata</label>" +
       '<div id="po-err" class="alert alert-danger hide" style="margin-bottom:.6rem"></div>' +
       '<div style="display:flex;gap:.5rem"><button class="btn btn-primary" style="flex:1" id="po-ok">💾 Salva</button>' + (isNew ? "" : '<button class="btn btn-danger" id="po-del">🗑</button>') + '<button class="btn btn-outline" id="po-no">Annulla</button></div>');
+    $id("po-nd").onclick = function () {
+      var b = $id("po-ndbox"); b.classList.toggle("hide");
+      if (!b.classList.contains("hide")) { $id("po-nd-uf").value = $id("po-uf").value; $id("po-nd-n").focus(); }
+    };
+    $id("po-nd-ok").onclick = async function () {
+      var er = $id("po-nd-err"), btn = this;
+      function ko(t) { er.textContent = t; er.classList.remove("hide"); }
+      er.classList.add("hide");
+      var nome = $id("po-nd-n").value.trim(), em = $id("po-nd-e").value.trim(), tel = $id("po-nd-t").value.trim(), uf = $id("po-nd-uf").value;
+      if (!nome) return ko("Scrivi cognome e nome.");
+      if (!em && !tel) return ko("Inserisci almeno email o telefono.");
+      if (!uf) return ko("Scegli l'UF a cui associarlo.");
+      btn.disabled = true; btn.textContent = "Salvataggio…";
+      var r; try { r = await api("poAggiungiDocente", { nome: nome, email: em, telefono: tel, materia: uf, anni: $id("po-nd-a").value }); } catch (e) { r = { success: false, message: e.message }; }
+      btn.disabled = false; btn.textContent = "Salva docente";
+      if (!r || !r.success) return ko((r && r.message) || "Errore");
+      var nm = r.nome || nome;
+      if (PO.docenti.indexOf(nm) < 0) { PO.docenti.push(nm); PO.docenti.sort(); }
+      var sel = $id("po-doc"); if (![].some.call(sel.options, function (o) { return o.value === nm; })) { var o = document.createElement("option"); o.value = nm; o.textContent = nm; sel.appendChild(o); }
+      sel.value = nm; $id("po-ndbox").classList.add("hide"); toast("Docente aggiunto");
+    };
     $id("po-uf").onchange = function () {
       var n = ufNum(this.value), a = ultimiAbbinati(n);
       if (!$id("po-doc").value && a.docente) $id("po-doc").value = a.docente;
