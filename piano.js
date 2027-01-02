@@ -60,7 +60,7 @@
 
   // ---------- STATO ----------
   var PO = { ann: "2", giorni: [], prima: {}, totali: {}, previste: {}, docenti: [], ambienti: [], ufs: {}, undo: [],
-             weekend: false, wk: "", q: Promise.resolve(), drag: null, stato: "", pendingScroll: true };
+             weekend: false, wk: "", vista: "sett", mese: "", q: Promise.resolve(), drag: null, stato: "", pendingScroll: true };
 
   function $id(i) { return document.getElementById(i); }
   function E(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -112,7 +112,16 @@
       ".po-box h3{font-size:1rem;margin-bottom:.8rem}",
       ".po-row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}",
       ".po-box .form-group{margin-bottom:.7rem}",
-      ".po-nav{display:flex;align-items:center;gap:.4rem;margin-bottom:.5rem;font-size:.85rem;font-weight:600}"
+      ".po-nav{display:flex;align-items:center;gap:.4rem;margin-bottom:.5rem;font-size:.85rem;font-weight:600}",
+      ".pm-grid{display:grid;gap:4px;overflow-x:auto}",
+      ".pm-dn{text-align:center;font-size:.72rem;font-weight:600;color:var(--muted);padding:.2rem 0}",
+      ".pm-c{min-height:92px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:3px;cursor:pointer;min-width:0}",
+      ".pm-c:hover{border-color:var(--accent)}",
+      ".pm-c.alt{opacity:.45}",
+      ".pm-c.oggi{border-color:var(--gold)}",
+      ".pm-n{display:flex;justify-content:space-between;align-items:baseline;font-size:.72rem;font-weight:700;padding:0 2px 2px}",
+      ".pm-n span{font-weight:500;color:var(--muted);font-size:.64rem}",
+      ".pm-l{color:#fff;border-radius:5px;padding:1px 4px;margin-bottom:2px;font-size:.62rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}"
     ].join("\n");
     document.head.appendChild(s);
   }
@@ -124,14 +133,25 @@
   function spostaSett(iso, n) { var d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return isoDi(d); }
   function lunedi(iso) { var d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return isoDi(d); }
 
+  function meseRange() {
+    var d = new Date(PO.mese + "T12:00:00"), ult = isoDi(new Date(d.getFullYear(), d.getMonth() + 1, 0, 12));
+    return { dal: lunedi(PO.mese), al: spostaSett(lunedi(ult), 6) };
+  }
+  function rangeCarica() { return PO.vista === "mese" ? meseRange() : { dal: PO.wk, al: spostaSett(PO.wk, 6) }; }
+  function spostaMese(n) { var d = new Date(PO.mese + "T12:00:00"); d.setMonth(d.getMonth() + n, 1); PO.mese = isoDi(d); }
+  function meseDi(iso) { return iso.slice(0, 8) + "01"; }
+  function segnaVista() { var b = document.querySelectorAll("#po-vista button"); for (var i = 0; i < b.length; i++) b[i].classList.toggle("on", b[i].dataset.v === PO.vista); }
+
   async function carica() {
     var pane = $id("go-pane-pianifica"); if (!pane) return;
     if (!PO.wk) PO.wk = lunedi(oggiISO());
+    if (!PO.mese) PO.mese = meseDi(oggiISO());
+    var rg = rangeCarica();
     stato("Caricamento…");
     var r;
     try {
       var res = await Promise.all([
-        api("getPianoOrario", { annualita: PO.ann, dal: PO.wk, al: spostaSett(PO.wk, 6) }),
+        api("getPianoOrario", { annualita: PO.ann, dal: rg.dal, al: rg.al }),
         PO.ufs[PO.ann] ? Promise.resolve(null) : api("getUF", { annualita: PO.ann })
       ]);
       r = res[0];
@@ -212,6 +232,7 @@
 
   function disegna() {
     var main = $id("po-main"); if (!main) return;
+    if (PO.vista === "mese") { disegnaMese(main); return; }
     var gs = giorniVisibili(); poCum(PO.giorni, PO.prima);
     var R = range(gs), axis = "";
     for (var m = R.a; m < R.b; m += 60) axis += "<div>" + hh(m) + "</div>";
@@ -221,7 +242,28 @@
     PO.R = R; aggiornaBarra();
   }
 
+  function disegnaMese(main) {
+    var mn = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"], nomi = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
+    var d0 = new Date(PO.mese + "T12:00:00"), lab = $id("po-wlab"); if (lab) lab.textContent = mn[d0.getMonth()] + " " + d0.getFullYear();
+    var rg = meseRange(), byD = {}, we = PO.weekend;
+    PO.giorni.forEach(function (g) { byD[g.data] = g; if (g.lezioni.length) { var w = new Date(g.data + "T12:00:00").getDay(); if (w === 0 || w === 6) we = true; } });
+    var cols = we ? 7 : 5, oggi = oggiISO(), html = '<div class="pm-grid" style="grid-template-columns:repeat(' + cols + ',minmax(84px,1fr))">';
+    for (var k = 0; k < cols; k++) html += '<div class="pm-dn">' + nomi[k] + "</div>";
+    for (var iso = rg.dal; iso <= rg.al; iso = spostaSett(iso, 1)) {
+      var dt = new Date(iso + "T12:00:00"); if ((dt.getDay() + 6) % 7 >= cols) continue;
+      var g = byD[iso], tot = g ? g.lezioni.reduce(function (t, l) { return t + l.alleMin - l.dalleMin; }, 0) : 0;
+      html += '<div class="pm-c' + (iso.slice(0, 7) !== PO.mese.slice(0, 7) ? " alt" : "") + (iso === oggi ? " oggi" : "") + '" data-d="' + iso + '"><div class="pm-n">' + dt.getDate() + (tot ? "<span>" + fmtH(tot) + " h</span>" : "") + "</div>";
+      if (g) g.lezioni.forEach(function (l, i) {
+        var n = ufNum(l.modulo);
+        html += '<div class="pm-l" data-d="' + iso + '" data-i="' + i + '" style="background:hsl(' + hue(n) + ' 55% 30%)" title="' + E(l.modulo + (l.docente ? " · " + l.docente : "") + (l.ambiente ? " · " + l.ambiente : "") + " " + hh(l.dalleMin) + "–" + hh(l.alleMin)) + '">' + hh(l.dalleMin) + " " + (n ? "UF" + ("0" + n).slice(-2) : E(l.modulo)) + (l.docente ? " · " + E(l.docente.split(" ")[0]) : "") + "</div>";
+      });
+      html += "</div>";
+    }
+    main.innerHTML = html + "</div>"; aggiornaBarra();
+  }
+
   function ridisegnaGiorno(g) {
+    if (PO.vista === "mese") { disegna(); return; }
     var gs = giorniVisibili(), R = range(gs);
     if (R.a !== PO.R.a || R.b !== PO.R.b) { disegna(); return; }
     poCum(PO.giorni, PO.prima);
@@ -473,6 +515,7 @@
     if (!$id("po-main")) {
       pane.innerHTML = '<div class="po-bar">' +
         '<div class="po-seg" id="po-anni"><button data-a="1">1° anno</button><button data-a="2">2° anno</button></div>' +
+        '<div class="po-seg" id="po-vista"><button data-v="sett">Settimana</button><button data-v="mese">Mese</button></div>' +
         '<button class="btn btn-outline" id="po-oggi">Oggi</button>' +
         '<button class="btn btn-outline" id="po-undo" disabled>↩ Annulla</button>' +
         '<button class="btn btn-outline" id="po-mo">📊 Monte ore</button>' +
@@ -485,15 +528,30 @@
       main.addEventListener("pointerdown", onDown); main.addEventListener("pointermove", onMove, { passive: false });
       main.addEventListener("pointerup", onUp); main.addEventListener("pointercancel", onUp);
       main.addEventListener("click", function (e) {
+        if (PO.vista === "mese") {
+          var ch = e.target.closest(".pm-l");
+          if (ch) { var gg = PO.giorni.filter(function (x) { return x.data === ch.dataset.d; })[0]; if (gg) apriLezione(gg, +ch.dataset.i); return; }
+          var c = e.target.closest(".pm-c");
+          if (c) { PO.vista = "sett"; PO.wk = lunedi(c.dataset.d); segnaVista(); carica(); }
+          return;
+        }
         if (e.target.closest("[data-fin]")) { var g = dayOf(e.target); if (g) apriFinestra(g); return; }
         onClickBody(e);
       });
       $id("po-anni").addEventListener("click", function (e) { var a = e.target.dataset.a; if (a && a !== PO.ann) { PO.ann = a; PO.giorni = []; segna(); carica(); } });
-      $id("po-oggi").onclick = function () { PO.wk = lunedi(oggiISO()); carica(); }; $id("po-prev").onclick = function () { PO.wk = spostaSett(PO.wk, -7); carica(); }; $id("po-next").onclick = function () { PO.wk = spostaSett(PO.wk, 7); carica(); };
+      $id("po-oggi").onclick = function () { PO.wk = lunedi(oggiISO()); PO.mese = meseDi(oggiISO()); carica(); };
+      $id("po-prev").onclick = function () { if (PO.vista === "mese") spostaMese(-1); else PO.wk = spostaSett(PO.wk, -7); carica(); };
+      $id("po-next").onclick = function () { if (PO.vista === "mese") spostaMese(1); else PO.wk = spostaSett(PO.wk, 7); carica(); };
+      $id("po-vista").addEventListener("click", function (e) {
+        var v = e.target.dataset.v; if (!v || v === PO.vista) return;
+        if (v === "mese") PO.mese = meseDi(spostaSett(PO.wk || lunedi(oggiISO()), 3));
+        else { var o = oggiISO(); PO.wk = meseDi(o) === PO.mese ? lunedi(o) : lunedi(PO.mese); }
+        PO.vista = v; segnaVista(); carica();
+      });
       $id("po-des").onclick = function () { if (window.apriDesiderata) window.apriDesiderata(PO.ann); }; $id("po-pdf").onclick = apriPDF; $id("po-undo").onclick = annulla; $id("po-mo").onclick = function () { apriMonteOrePO(false); };
       $id("po-we").onchange = function () { PO.weekend = this.checked; disegna(); };
       document.addEventListener("keydown", function (e) { if ((e.ctrlKey || e.metaKey) && e.key === "z" && $id("po-main") && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "")) { e.preventDefault(); annulla(); } });
-      segna();
+      segna(); segnaVista();
     }
     carica();
   }
