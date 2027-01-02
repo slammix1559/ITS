@@ -160,7 +160,7 @@
       if (res[1] && res[1].success) PO.ufs[PO.ann] = res[1].uf || [];
     } catch (e) { pane.querySelector("#po-main").innerHTML = '<div class="alert alert-danger">' + E(e.message) + "</div>"; return; }
     if (!r.success) { pane.querySelector("#po-main").innerHTML = '<div class="alert alert-danger">' + E(r.message || "Errore") + "</div>"; return; }
-    PO.giorni = r.giorni; PO.prima = r.prima || {}; PO.totali = r.totali || {}; PO.previste = r.previste || {};
+    PO.giorni = r.giorni; PO.giorni.forEach(compatta); PO.prima = r.prima || {}; PO.totali = r.totali || {}; PO.previste = r.previste || {};
     PO.docenti = r.docenti || []; PO.ambienti = r.ambienti || [];
     stato(""); disegna();
   }
@@ -280,6 +280,11 @@
 
   // ---------- SALVATAGGIO / ANNULLA ----------
   function snap(g) { return { data: g.data, lezioni: clone(g.lezioni.map(function (l) { return { dalleMin: l.dalleMin, alleMin: l.alleMin, modulo: l.modulo, ambiente: l.ambiente, docente: l.docente, note: l.note, confermato: l.confermato }; })), finestraDal: g.finestraDal, finestraAl: g.finestraAl, inFoglio: g.inFoglio }; }
+  // toglie gli slot vuoti oltre l'ultima lezione (ma mai sotto la fine predefinita 19:30)
+  function compatta(g) {
+    var fine = g.lezioni.reduce(function (m, l) { return Math.max(m, l.alleMin); }, 0), nuovo = Math.max(DEF_AL, fine);
+    if (g.finestraAl > nuovo) g.finestraAl = nuovo;
+  }
   function ripristina(g, s) { g.lezioni = clone(s.lezioni); g.finestraDal = s.finestraDal; g.finestraAl = s.finestraAl; g.inFoglio = s.inFoglio; }
 
   function salva(g) {
@@ -294,9 +299,10 @@
   }
 
   // applica una modifica a uno o più giorni: salva lo stato precedente per "Annulla"
-  function commit(modifiche) {      // [{g, prima(snap), dopo: fn(g)}]
+  function commit(modifiche, noCompatta) {      // [{g, prima(snap), dopo: fn(g)}]
     PO.undo.push({ ann: PO.ann, snaps: modifiche.map(function (m) { return m.prima; }) });
     if (PO.undo.length > 40) PO.undo.shift();
+    if (!noCompatta) modifiche.forEach(function (m) { compatta(m.g); });
     modifiche.forEach(function (m) { salva(m.g); });
     aggiornaBarra();
     var msgs = [];
@@ -521,7 +527,7 @@
         t.finestraDal = Math.min(a, minL); t.finestraAl = Math.max(b, maxL);
         mod.push({ g: t, prima: prima });
       });
-      chiudiModal(); commit(mod); disegna();
+      chiudiModal(); commit(mod, true); disegna();
     };
   }
 
